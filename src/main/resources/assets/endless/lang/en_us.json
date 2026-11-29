@@ -16,6 +16,7 @@
   "item.endless.star_fuel":"§bStar Fuel",
   "item.endless.infinity_nugget":"§cInfinity Nugget",
   "item.endless.infinity_arrow":"§cSpace-time Ripper",
+  "item.endless.world_gen_item": "§cWorld Gen",
 
   "item.endless.singularity":"§eSingularity",
   "item.endless.singularity_null":"§kERROR §eSingularity",
@@ -156,6 +157,9 @@
 
   "endless.message.login":"§bWelcome to this mod [Avaritia endless · pseudo], §aclick here§b to feedback!",
   "endless.message.login0":"§ahttps://space.bilibili.com/21854371",
+  "message.endless.world_gen.no_structures": "§cNo structures available in this dimension!",
+  "message.endless.world_gen.generate_fail": "§cFailed to generate structure: %s",
+  "message.endless.world_gen.success": "§aGenerated structure: §e%s §7(Covered %s chunks)",
 
   "advancements.endless.diamond_lattice.title":"Avaritia Endless",
   "advancements.endless.diamond_lattice.desc":"Obtain a diamond lattice.The Beginning of a Nightmare",

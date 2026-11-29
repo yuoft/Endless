@@ -40,6 +40,7 @@ public class EndlessItems {
 	public static RegistryObject<Item> starFuel = ITEMS.register("star_fuel", OrdinaryItem::new);
 	public static RegistryObject<Item> infinityNugget = ITEMS.register("infinity_nugget", InfinityItem::new);
 	public static RegistryObject<Item> infinityArrow = ITEMS.register("infinity_arrow", InfinityArrow::new);
+	public static RegistryObject<Item> worldGenItem = ITEMS.register("world_gen_item", WorldGenItem::new);
 
 	public static RegistryObject<InfinityMobSpawnEgg> infinityMobSpawnEgg = ITEMS.register("infinity_mob_spawn_egg", InfinityMobSpawnEgg::new);
 
