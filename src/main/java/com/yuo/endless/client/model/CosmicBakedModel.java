@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.yuo.endless.client.AvaritiaShaders;
 import com.yuo.endless.client.lib.PerspectiveModelState;
+import com.yuo.endless.client.lib.TransformUtils;
 import com.yuo.endless.client.render.EndlessRenderTypes;
 import com.yuo.endless.compat.oculus.CosmicItemLateRenderQueue;
 import com.yuo.endless.compat.oculus.OculusCompat;
@@ -11,6 +12,9 @@ import com.yuo.endless.compat.oculus.RenderFrameState;
 import com.yuo.endless.config.ModConfig;
 import com.yuo.endless.items.EndlessItems;
 import com.yuo.endless.items.MatterCluster;
+import com.yuo.endless.items.tool.InfinityBow;
+import com.yuo.endless.items.tool.InfinityCrossBow;
+import com.yuo.endless.items.tool.InfinitySword;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.model.BakedQuad;
@@ -43,10 +47,21 @@ public class CosmicBakedModel extends WrappedItemModel implements IItemRenderer 
         boolean shadowPass   = oculusActive && RenderFrameState.isShadowPass();
         boolean deferPath    = oculusActive && !shadowPass && CosmicItemLateRenderQueue.shouldDefer();
 
+        if (stack.getItem() instanceof InfinitySword) {
+            this.parentState = TransformUtils.DEFAULT_TOOL;
+        } else if (stack.getItem() instanceof InfinityBow) {
+            this.parentState = TransformUtils.DEFAULT_BOW;
+        } else if (stack.getItem() instanceof InfinityCrossBow) {
+            this.parentState = TransformUtils.DEFAULT_CROSSBOW;
+        } else if (stack.getItem() instanceof BlockItem){
+            this.parentState = TransformUtils.DEFAULT_BLOCK;
+        }else this.parentState = TransformUtils.DEFAULT_ITEM;
+
         if (shadowPass) {
             this.renderWrapped(stack, pStack, source, light, overlay, true);
             return;
         }
+
         // 【关键拦截】如果 Shader 尚未就绪（例如 F3+T 瞬间），直接渲染原版模型并返回
         if (AvaritiaShaders.getCosmicShader() == null) {
             this.renderWrapped(stack, pStack, source, light, overlay, true);

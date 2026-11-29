@@ -46,10 +46,5 @@ public class Endless {
         EndlessBiomeModifiers.BIOME_MODIFIER_SERIALIZERS.register(modEventBus);
         proxy.registerHandlers(modEventBus);
 
-        /*
-        * 兼容旧渲染。配置切换
-        * 黑洞修复。
-        *
-         */
     }
 }

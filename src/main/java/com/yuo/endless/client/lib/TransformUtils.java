@@ -16,12 +16,13 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class TransformUtils {
-    private static final Transformation flipX = new Transformation((Vector3f)null, (Quaternionf)null, new Vector3f(-1.0F, 1.0F, 1.0F), (Quaternionf)null);
+    private static final Transformation flipX = new Transformation(null, null, new Vector3f(-1.0F, 1.0F, 1.0F), null);
     public static final PerspectiveModelState IDENTITY;
     public static final PerspectiveModelState DEFAULT_BLOCK;
     public static final PerspectiveModelState DEFAULT_ITEM;
     public static final PerspectiveModelState DEFAULT_TOOL;
     public static final PerspectiveModelState DEFAULT_BOW;
+    public static final PerspectiveModelState DEFAULT_CROSSBOW;
     public static final PerspectiveModelState DEFAULT_HANDHELD_ROD;
 
     public TransformUtils() {
@@ -106,18 +107,26 @@ public class TransformUtils {
         map.put(ItemDisplayContext.GROUND, create(0.0F, 2.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.5F));
         map.put(ItemDisplayContext.FIXED, create(0.0F, 0.0F, 0.0F, 0.0F, 180.0F, 0.0F, 1.0F));
         map.put(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, create(0.0F, 4.0F, 0.5F, 0.0F, -90.0F, 55.0F, 0.85F));
-        map.put(ItemDisplayContext.THIRD_PERSON_LEFT_HAND, create(0.0F, 4.0F, 0.5F, 0.0F, 90.0F, -55.0F, 0.85F));
+        map.put(ItemDisplayContext.THIRD_PERSON_LEFT_HAND, create(0.0F, 4.0F, 0.5F, 90.0F, 90.0F, -55.0F, 0.85F));
         map.put(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, create(1.13F, 3.2F, 1.13F, 0.0F, -90.0F, 25.0F, 0.68F));
-        map.put(ItemDisplayContext.FIRST_PERSON_LEFT_HAND, create(1.13F, 3.2F, 1.13F, 0.0F, 90.0F, -25.0F, 0.68F));
+        map.put(ItemDisplayContext.FIRST_PERSON_LEFT_HAND, create(1.13F, 3.2F, 2.63F, 90.0F, 90.0F, -25.0F, 0.68F));
         DEFAULT_TOOL = new PerspectiveModelState(ImmutableMap.copyOf(map));
         map = new HashMap<>();
         map.put(ItemDisplayContext.GROUND, create(0.0F, 2.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.5F));
         map.put(ItemDisplayContext.FIXED, create(0.0F, 0.0F, 0.0F, 0.0F, 180.0F, 0.0F, 1.0F));
         map.put(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, create(-1.0F, -2.0F, 2.5F, -80.0F, 260.0F, -40.0F, 0.9F));
-        map.put(ItemDisplayContext.THIRD_PERSON_LEFT_HAND, create(-1.0F, -2.0F, 2.5F, -80.0F, -280.0F, 40.0F, 0.9F));
+        map.put(ItemDisplayContext.THIRD_PERSON_LEFT_HAND, create(-1.5F, -2.0F, 2.5F, -170.0F, -280.0F, 40.0F, 0.9F));
         map.put(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, create(1.13F, 3.2F, 1.13F, 0.0F, -90.0F, 25.0F, 0.68F));
-        map.put(ItemDisplayContext.FIRST_PERSON_LEFT_HAND, create(1.13F, 3.2F, 1.13F, 0.0F, 90.0F, -25.0F, 0.68F));
+        map.put(ItemDisplayContext.FIRST_PERSON_LEFT_HAND, create(0.63F, 3.2F, 2.63F, -90.0F, 90.0F, -25.0F, 0.68F));
         DEFAULT_BOW = new PerspectiveModelState(ImmutableMap.copyOf(map));
+        map = new HashMap<>();
+        map.put(ItemDisplayContext.GROUND, create(0.0F, 2.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.5F));
+        map.put(ItemDisplayContext.FIXED, create(0.0F, 0.0F, 0.0F, 0.0F, 180.0F, 0.0F, 1.0F));
+        map.put(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, create(2, 0.1f, -3, -90, 0, -60, 0.9F));
+        map.put(ItemDisplayContext.THIRD_PERSON_LEFT_HAND, create(2, 0.1f, -3, -90, 0, -40, 0.9F));
+        map.put(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND, create(1.13F, 3.2F, 1.13F, -90, 0, -55, 0.68F));
+        map.put(ItemDisplayContext.FIRST_PERSON_LEFT_HAND, create(1.13F, 3.2F, 2.63F, -90, 0, -35, 0.68F));
+        DEFAULT_CROSSBOW = new PerspectiveModelState(ImmutableMap.copyOf(map));
         map = new HashMap<>();
         map.put(ItemDisplayContext.GROUND, create(0.0F, 2.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.5F));
         map.put(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, create(0.0F, 4.0F, 2.5F, 0.0F, 90.0F, 55.0F, 0.85F));

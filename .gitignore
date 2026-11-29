@@ -27,3 +27,4 @@ forge*changelog.txt
 /src/generated/resources
 /src/generated/resources/data/
 /.dsh-acl-recovery/
+/src/generated/
