@@ -7,15 +7,13 @@ import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexFormat.Mode;
+import com.yuo.endless.EndlessUtils;
 import com.yuo.endless.client.AvaritiaShaders;
 import com.yuo.endless.client.model.InfinityArmorModel;
-import com.yuo.endless.EndlessUtils;
 import com.yuo.endless.client.render.EndlessRenderTypes;
 import com.yuo.endless.config.ModConfig;
 import com.yuo.endless.event.EventHandler;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderStateShard.ShaderStateShard;
@@ -37,15 +35,7 @@ public class MaidLayer extends RenderLayer<Mob, BedrockModel<Mob>> {
 
     public MaidLayer(LivingEntityRenderer<Mob, BedrockModel<Mob>> renderer) {
         super(renderer);
-        cachedWingModel = new InfinityArmorModel(rebuildWings().bakeRoot(), 0);
-    }
-
-    public static LayerDefinition rebuildWings() {
-        MeshDefinition m = new MeshDefinition();
-        PartDefinition p = m.getRoot();
-        p.addOrReplaceChild("bipedRightWing", CubeListBuilder.create().texOffs(0, 0).mirror().addBox(0.0F, -11.6F, 0.0F, 0.0F, 32.0F, 32.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-1.5F, 0.0F, 2.0F, 0.0F, 1.2566371F, 0.0F));
-        p.addOrReplaceChild("bipedLeftWing", CubeListBuilder.create().texOffs(0, 0).addBox(0.0F, -11.6F, 0.0F, 0.0F, 32.0F, 32.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(1.5F, 0.0F, 2.0F, 0.0F, -1.2566371F, 0.0F));
-        return LayerDefinition.create(m, 64, 64);
+        cachedWingModel = new InfinityArmorModel(InfinityArmorModel.rebuildWings().bakeRoot(), 0);
     }
 
     @Override

@@ -1,9 +1,8 @@
 package com.yuo.endless.entity;
 
-import net.minecraft.server.level.ServerLevel;
+import com.yuo.endless.items.tool.InfinityDamageTypes;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -12,7 +11,7 @@ public class EndlessItemEntity extends ItemEntity {
     public EndlessItemEntity(Level world, Entity entity, ItemStack stack){
         this(world, entity.getX(), entity.getY(), entity.getZ(), stack);
         this.setDeltaMovement(entity.getDeltaMovement()); // 设置方向
-//        this.setOwner(entity.getUUID()); // 丢弃者
+        this.setThrower(entity.getUUID()); // 丢弃者
     }
 
     public EndlessItemEntity(Level worldIn, double x, double y, double z, ItemStack stack) {
@@ -24,11 +23,10 @@ public class EndlessItemEntity extends ItemEntity {
     //物品实体不受伤害：仙人掌，TNT，火等
     @Override
     public boolean hurt(DamageSource source, float pAmount) {
-        return source == this.damageSources().fellOutOfWorld();
+        return InfinityDamageTypes.isInfinity(source);
     }
 
     //免疫岩浆
-
     @Override
     public boolean fireImmune() {
         return true;
@@ -44,10 +42,6 @@ public class EndlessItemEntity extends ItemEntity {
     public void kill() {
     }
 
-    @Override
-    public boolean killedEntity(ServerLevel p_216988_, LivingEntity p_216989_) {
-        return super.killedEntity(p_216988_, p_216989_);
-    }
     @Override
     public void awardKillScore(Entity pKilled, int pScoreValue, DamageSource pSource) {
     }

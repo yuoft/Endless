@@ -27,7 +27,6 @@ import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
-@SuppressWarnings("removal")
 public class InfinityHoe extends HoeItem {
     public InfinityHoe() {
         super(EndlessTiers.INFINITY_TOOL, -10, 17.0f, new Properties().fireResistant());
@@ -42,7 +41,6 @@ public class InfinityHoe extends HoeItem {
     }
 
     //右键催熟周围作物并且收获成熟作物
-
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player playerIn, InteractionHand hand) {
         ItemStack heldItem = playerIn.getItemInHand(hand);
@@ -196,12 +194,11 @@ public class InfinityHoe extends HoeItem {
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int pSlotId, boolean pIsSelected) {
         int damage = stack.getDamageValue();
         if (damage > 0){
-            stack.getOrCreateTag().putInt("Damage", 0);
+            stack.setDamageValue(0);
         }
     }
 
     //创建一个能被快速捡起的物品实体
-    @org.jetbrains.annotations.Nullable
     @Override
     public Entity createEntity(Level level, Entity location, ItemStack stack) {
         return new EndlessItemEntity(level, location, stack);

@@ -1,8 +1,8 @@
 package com.yuo.endless.items.armor;
 
+import com.yuo.endless.Endless;
 import com.yuo.endless.client.model.InfinityArmorModel;
 import com.yuo.endless.config.ModConfig;
-import com.yuo.endless.Endless;
 import com.yuo.endless.entity.EndlessItemEntity;
 import com.yuo.endless.items.EndlessItems;
 import com.yuo.endless.items.tool.ColorText;
@@ -22,7 +22,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.*;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -57,8 +60,9 @@ public class InfinityArmor extends ArmorItem {
     }
 
     //盔甲在身上时触发效果
+    @SuppressWarnings("removal")
     @Override
-    public void onInventoryTick(ItemStack stack, Level level, Player player, int slotIndex, int selectedIndex) {
+    public void onArmorTick(ItemStack stack, Level level, Player player) {
         Item item = stack.getItem();
         if (item == EndlessItems.infinityHead.get() && !player.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
             if (player.isEyeInFluid(FluidTags.WATER)) { //玩家视线在水中
@@ -69,7 +73,7 @@ public class InfinityArmor extends ArmorItem {
                 player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 300, 0)); //夜视
         }
         if (item == EndlessItems.infinityChest.get() && !player.getItemBySlot(EquipmentSlot.CHEST).isEmpty()) {
-           clearBadEffects(player);
+            clearBadEffects(player);
         }
         if (item == EndlessItems.infinityLegs.get() && !player.getItemBySlot(EquipmentSlot.LEGS).isEmpty()) {
             if (player.isOnFire()) player.clearFire();//着火时熄灭
@@ -98,7 +102,7 @@ public class InfinityArmor extends ArmorItem {
     public void inventoryTick(ItemStack stack, Level worldIn, Entity entityIn, int itemSlot, boolean isSelected) {
         int damage = stack.getDamageValue();
         if (damage > 0){
-            stack.getOrCreateTag().putInt("Damage", 0);
+            stack.setDamageValue(0);
         }
     }
 
@@ -120,24 +124,25 @@ public class InfinityArmor extends ArmorItem {
     @Override
     public void appendHoverText(ItemStack stack, @org.jetbrains.annotations.Nullable Level level, List<Component> components, TooltipFlag pIsAdvanced) {
         EquipmentSlot slot = this.getEquipmentSlot();
+        CompoundTag tag = stack.getOrCreateTag();
         if (type == Type.HELMET) {
             components.add(Component.translatable("endless.text.itemInfo.infinity_helmet"));
-            if (stack.hasTag() && stack.getOrCreateTag().getBoolean("flag"))
+            if (stack.hasTag() && tag.getBoolean("flag"))
                 components.add(Component.translatable("endless.text.itemInfo.infinity_helmet1"));
         }
         if (type == Type.CHESTPLATE) {
             components.add(Component.translatable("endless.text.itemInfo.infinity_chestplate"));
-            if (stack.hasTag() && stack.getOrCreateTag().getBoolean("flag"))
+            if (stack.hasTag() && tag.getBoolean("flag"))
                 components.add(Component.keybind(ColorText.makeSANIC("+" + ModConfig.SERVER.infinityChestFly.get() + "00% FlySpeed")));
         }
         if (type == Type.LEGGINGS) {
             components.add(Component.translatable("endless.text.itemInfo.infinity_leggings"));
-            if (stack.hasTag() && stack.getOrCreateTag().getBoolean("flag"))
+            if (stack.hasTag() && tag.getBoolean("flag"))
                 components.add(Component.keybind(ColorText.makeSANIC("+" + ModConfig.SERVER.infinityLegsWalk.get() + "00% WalkSpeed")));
         }
         if (type == Type.BOOTS) {
             components.add(Component.translatable("endless.text.itemInfo.infinity_boots"));
-            if (stack.hasTag() && stack.getOrCreateTag().getBoolean("flag"))
+            if (stack.hasTag() && tag.getBoolean("flag"))
                 components.add(Component.keybind(ColorText.makeSANIC("+" + ModConfig.SERVER.infinityFeetJump.get() + "00% JumpHeight")));
         }
     }
@@ -152,23 +157,49 @@ public class InfinityArmor extends ArmorItem {
         stack.getOrCreateTag().putInt("Damage", 0);
     }
 
-    @org.jetbrains.annotations.Nullable
     @Override
     public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
         return "endless:textures/models/infinity_armor.png";
     }
 
+//    @OnlyIn(Dist.CLIENT)
+//    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
+//        consumer.accept(new IClientItemExtensions() {
+//            @Override
+//            public @NotNull HumanoidModel<Player> getHumanoidArmorModel(LivingEntity entityLiving, ItemStack itemstack, EquipmentSlot armorSlot, HumanoidModel _deafult) {
+//                InfinityArmorModel model =
+//                        armorSlot == EquipmentSlot.LEGS
+//                                ? new InfinityArmorModel(InfinityArmorModel.createMesh(new CubeDeformation(1.0F), 0.0F, true).getRoot().bake(64, 64))
+//                                : new InfinityArmorModel(InfinityArmorModel.createMesh(new CubeDeformation(1.0F), 0.0F, false).getRoot().bake(64, 64));
+//                model.update(entityLiving);
+//                return model;
+//            }
+//        });
+//    }
+
     @OnlyIn(Dist.CLIENT)
     public void initializeClient(Consumer<IClientItemExtensions> consumer) {
         consumer.accept(new IClientItemExtensions() {
+            // 使用懒加载缓存模型
+            private InfinityArmorModel armorModel;
+            private InfinityArmorModel leggingsModel;
+
             @Override
-            public @NotNull HumanoidModel<Player> getHumanoidArmorModel(LivingEntity entityLiving, ItemStack itemstack, EquipmentSlot armorSlot, HumanoidModel _deafult) {
-                InfinityArmorModel model =
-                        armorSlot == EquipmentSlot.LEGS
-                                ? new InfinityArmorModel(InfinityArmorModel.createMesh(new CubeDeformation(1.0F), 0.0F, true).getRoot().bake(64, 64))
-                                : new InfinityArmorModel(InfinityArmorModel.createMesh(new CubeDeformation(1.0F), 0.0F, false).getRoot().bake(64, 64));
-                model.update(entityLiving);
-                return model;
+            public @NotNull HumanoidModel<Player> getHumanoidArmorModel(LivingEntity entityLiving, ItemStack itemstack, EquipmentSlot armorSlot, HumanoidModel _default) {
+                // 根据槽位复用模型实例
+                if (armorSlot == EquipmentSlot.LEGS) {
+                    if (leggingsModel == null) {
+                        leggingsModel = new InfinityArmorModel(InfinityArmorModel.createMesh(new CubeDeformation(1.0F), 0.0F, true).getRoot().bake(64, 64));
+                    }
+                    leggingsModel.update(entityLiving); // 仅仅更新动画
+                    return leggingsModel;
+                } else {
+                    if (armorModel == null) {
+                        armorModel = new InfinityArmorModel(InfinityArmorModel.createMesh(new CubeDeformation(1.0F), 0.0F, false).getRoot().bake(64, 64));
+                    }
+                    armorModel.update(entityLiving); // 仅仅更新动画
+                    return armorModel;
+                }
             }
         });
     }
@@ -183,5 +214,4 @@ public class InfinityArmor extends ArmorItem {
     public boolean hasCustomEntity(ItemStack stack) {
         return true;
     }
-
 }

@@ -42,29 +42,30 @@ public class InfinityArmorModel extends HumanoidModel<Player> {
     public static ResourceLocation MASK = EndlessUtils.fa("models/infinity_armor_mask");
     public static ResourceLocation MASK_INV = EndlessUtils.fa("models/infinity_armor_mask_inv");
     public static ResourceLocation WING = EndlessUtils.fa("models/infinity_armor_mask_wings");
-    private static boolean modelRender; //全套特效
-    private static boolean playerFlying; //飞行
-    private static boolean player; //
+    private boolean modelRender; //全套特效
+    private boolean playerFlying; //飞行
+    private boolean player; //
     private final ResourceLocation eyeTex = EndlessUtils.fa("textures/models/infinity_armor_eyes.png");
     private final ResourceLocation wingTex = EndlessUtils.fa("textures/models/infinity_armor_wing.png");
     private final ResourceLocation wingGlowTex = EndlessUtils.fa("textures/models/infinity_armor_wingglow.png");
     private final Minecraft mc = Minecraft.getInstance();
-    private final MultiBufferSource bufferSource;
     private final Random random;
     private final HumanoidModel<Player> humanoidModel;
 
     public InfinityArmorModel(ModelPart pRoot, int x) {
-        super(createMesh(new CubeDeformation(1.0F), 0.0F).getRoot().bake(64, 64));
-        this.bufferSource = this.mc.renderBuffers().bufferSource();
+        super(createMesh(new CubeDeformation(0.0F), 0.0F).getRoot().bake(64, 64)); // 修复点：不要自己重新 bake
         this.random = new Random();
-        this.humanoidModel = new HumanoidModel<>(createMesh(new CubeDeformation(0.0F), 0.0F).getRoot().bake(64, 64));
+        this.humanoidModel = new HumanoidModel<>(getMesh());
     }
 
     public InfinityArmorModel(ModelPart pRoot) {
         super(pRoot);
-        this.bufferSource = this.mc.renderBuffers().bufferSource();
         this.random = new Random();
-        this.humanoidModel = new HumanoidModel<>(createMesh(new CubeDeformation(0.0F), 0.0F).getRoot().bake(64, 64));
+        this.humanoidModel = new HumanoidModel<>(getMesh());
+    }
+
+    public static ModelPart getMesh(){
+        return createMesh(new CubeDeformation(0.0F), 0.0F).getRoot().bake(64, 64);
     }
 
     public static MeshDefinition createMesh(CubeDeformation deformation, float f, boolean islegs) {
@@ -99,7 +100,7 @@ public class InfinityArmorModel extends HumanoidModel<Player> {
         return RenderType.create("", DefaultVertexFormat.NEW_ENTITY, Mode.QUADS, 0, CompositeState.builder().setShaderState(new RenderStateShard.ShaderStateShard(() -> AvaritiaShaders.cosmicShader)).setTextureState(new RenderStateShard.TextureStateShard(tex, false, false)).setTransparencyState(RenderType.TRANSLUCENT_TRANSPARENCY).setLightmapState(RenderType.LIGHTMAP).setWriteMaskState(RenderStateShard.COLOR_WRITE).setCullState(RenderType.NO_CULL).setLayeringState(RenderType.VIEW_OFFSET_Z_LAYERING).createCompositeState(true));
     }
 
-    private LayerDefinition rebuildWings() {
+    public static LayerDefinition rebuildWings() {
         MeshDefinition m = new MeshDefinition();
         PartDefinition p = m.getRoot();
         p.addOrReplaceChild("bipedRightWing", CubeListBuilder.create().texOffs(0, 0).mirror().addBox(0.0F, -11.6F, 0.0F, 0.0F, 32.0F, 32.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-1.5F, 0.0F, 2.0F, 0.0F, 1.2566371F, 0.0F));
@@ -108,7 +109,7 @@ public class InfinityArmorModel extends HumanoidModel<Player> {
     }
 
     public void renderToBufferWing(@NotNull PoseStack pPoseStack, @NotNull VertexConsumer pBuffer, int pPackedLight, int pPackedOverlay, float pRed, float pGreen, float pBlue, float pAlpha) {
-        ModelPart h = this.rebuildWings().bakeRoot();
+        ModelPart h = rebuildWings().bakeRoot();
         ModelPart bipedRightWing = h.getChild("bipedRightWing");
         ModelPart bipedLeftWing = h.getChild("bipedLeftWing");
         bipedRightWing.render(pPoseStack, pBuffer, pPackedLight, pPackedOverlay, pRed, pGreen, pBlue, pAlpha);
@@ -125,7 +126,7 @@ public class InfinityArmorModel extends HumanoidModel<Player> {
             return;
         }
 
-        InfinityArmorModel model = new InfinityArmorModel(this.rebuildWings().bakeRoot(), 0);
+        InfinityArmorModel model = new InfinityArmorModel(rebuildWings().bakeRoot(), 0);
         this.copyBipedAngles(this, this.humanoidModel);
         super.renderToBuffer(poseStack, consumer, light, overlay, red, green, blue, alpha);
         long time = this.mc.player.level().getGameTime();
@@ -154,17 +155,19 @@ public class InfinityArmorModel extends HumanoidModel<Player> {
         }
         AvaritiaShaders.applyCosmicUniforms(cosmicYaw, cosmicPitch, cosmicScale,  ModConfig.SERVER.isOldCosmicRender.get() ? 2.0F : 4.0F);
 
+        // 获取安全的 bufferSource
+        MultiBufferSource bufferSource = this.mc.renderBuffers().bufferSource();
         poseStack.pushPose();
         poseStack.scale(f, f, f);
         poseStack.translate(0.0, this.babyYHeadOffset / 16.0F * f3, -0.029999999329447746);
         if (OculusCompat.isShaderPackActive())
             CosmicArmorLateRenderQueue.enqueuePart(poseStack, this.head, MASK, light, overlay, red, green, blue, alpha);
-        else this.head.render(poseStack, material(MASK).buffer(this.bufferSource, this::mask), light, overlay, red, green, blue, alpha);
+        else this.head.render(poseStack, material(MASK).buffer(bufferSource, this::mask), light, overlay, red, green, blue, alpha);
         if (modelRender && !player) {
             this.hatsOver().forEach((modelPart) -> {
                 if (deferPath)
                     CosmicArmorLateRenderQueue.enqueuePart(poseStack, modelPart, MASK, light, overlay, red, green, blue, alpha);
-                else modelPart.render(poseStack, material(MASK_INV).buffer(this.bufferSource, EndlessRenderTypes::mask2), light, overlay, red, green, blue, alpha);
+                else modelPart.render(poseStack, material(MASK_INV).buffer(bufferSource, EndlessRenderTypes::mask2), light, overlay, red, green, blue, alpha);
             });
         }
 
@@ -178,15 +181,15 @@ public class InfinityArmorModel extends HumanoidModel<Player> {
                 CosmicArmorLateRenderQueue.enqueueEyePart(poseStack, modelPart,CosmicArmorLateRenderQueue.EyeType.BODY_GLOW, light, overlay);
             }
             else {
-                modelPart.render(poseStack, material(MASK).buffer(this.bufferSource, this::mask), light, overlay, red, green, blue, alpha);
-                modelPart.render(poseStack, this.vertex(this.glow(this.eyeTex)), light, overlay, 0.84F, 1.0F, 0.95F, (float) (pulse_mag_sqr * 0.5));
+                modelPart.render(poseStack, material(MASK).buffer(bufferSource, this::mask), light, overlay, red, green, blue, alpha);
+                modelPart.render(poseStack, this.vertex(this.glow(this.eyeTex), bufferSource), light, overlay, 0.84F, 1.0F, 0.95F, (float) (pulse_mag_sqr * 0.5));
             }
         });
         if (modelRender && !player) {
             this.bodyPartsOver().forEach((modelPart) -> {
                 if (deferPath)
                     CosmicArmorLateRenderQueue.enqueuePart(poseStack, modelPart, MASK_INV, light, overlay, red, green, blue, alpha);
-                else modelPart.render(poseStack, material(MASK_INV).buffer(this.bufferSource, EndlessRenderTypes::mask2), light, overlay, red, green, blue, alpha);
+                else modelPart.render(poseStack, material(MASK_INV).buffer(bufferSource, EndlessRenderTypes::mask2), light, overlay, red, green, blue, alpha);
             });
         }
 
@@ -198,24 +201,24 @@ public class InfinityArmorModel extends HumanoidModel<Player> {
         poseStack.translate(0.0, this.babyYHeadOffset / 16.0F * f3, -0.029999999329447746);
         if (deferPath)
             CosmicArmorLateRenderQueue.enqueuePart(poseStack, this.hat, MASK, light, overlay, red, green, blue, alpha);
-        else this.hat.render(poseStack, material(MASK).buffer(this.bufferSource, this::mask), light, overlay, red, green, blue, alpha);
+        else this.hat.render(poseStack, material(MASK).buffer(bufferSource, this::mask), light, overlay, red, green, blue, alpha);
         if (modelRender) {
             if (deferPath)
                 CosmicArmorLateRenderQueue.enqueueEyePart(poseStack, this.hat, CosmicArmorLateRenderQueue.EyeType.HAT_RAINBOW, light, overlay);
-            else this.hat.render(poseStack, this.vertex(EndlessRenderTypes.getEyeMask(this.eyeTex)), light, overlay, col[0], col[1], col[2], 1.0F);
+            else this.hat.render(poseStack, this.vertex(EndlessRenderTypes.getEyeMask(this.eyeTex), bufferSource), light, overlay, col[0], col[1], col[2], 1.0F);
         }
 
         poseStack.popPose();
         if (playerFlying && !AvaritiaShaders.inventoryRender) {
             poseStack.pushPose();
-            this.rebuildWings();
+            rebuildWings();
             poseStack.scale(f2, f2, f2);
             poseStack.translate(0.0, this.bodyYOffset / 16.0F * f3, 0.0);
             model.renderToBufferWing(poseStack, this.mc.renderBuffers().bufferSource().getBuffer(RenderType.armorCutoutNoCull(this.wingTex)), light, overlay, red, green, blue, alpha);
             if (deferPath){
                 CosmicArmorLateRenderQueue.enqueueWing(this.mc.player, poseStack, this, WING, light, overlay, red, green, blue, alpha);
             }else {
-                model.renderToBufferWing(poseStack, material(WING).buffer(this.bufferSource, this::mask), light, overlay, red, green, blue, alpha);
+                model.renderToBufferWing(poseStack, material(WING).buffer(bufferSource, this::mask), light, overlay, red, green, blue, alpha);
             }
             model.renderToBufferWing(poseStack, this.mc.renderBuffers().bufferSource().getBuffer(this.glow(this.wingGlowTex)), light, overlay, 0.84F, 1.0F, 0.95F, (float)(pulse_mag_sqr * 0.5));
             poseStack.popPose();
@@ -251,8 +254,8 @@ public class InfinityArmorModel extends HumanoidModel<Player> {
         this.riding = e.isPassenger();
     }
 
-    public VertexConsumer vertex(RenderType t) {
-        return this.bufferSource.getBuffer(t);
+    public VertexConsumer vertex(RenderType t, MultiBufferSource bufferSource) {
+        return bufferSource.getBuffer(t);
     }
 
     public @NotNull Iterable<ModelPart> bodyParts() {

@@ -4,7 +4,6 @@ import com.yuo.endless.client.sound.EndlessSounds;
 import com.yuo.endless.config.ModConfig;
 import com.yuo.endless.entity.*;
 import com.yuo.endless.items.EndlessItems;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -21,7 +20,6 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.ForgeEventFactory;
 import org.jetbrains.annotations.Nullable;
 
@@ -88,14 +86,6 @@ public class InfinityBow extends BowItem {
         boolean flag = nbt.getBoolean("InfinityBow");
         if (flag && living instanceof Player player && findArrow(living).getItem() == EndlessItems.infinityArrow.get()) {
             int useTime = getUseTime(count);
-            int circleNum = getCircleNumFormBowUseTime(useTime);
-
-//            for (int i = 1; i <= circleNum; i++) {
-//                double radius = i / 3.0d + Math.min(i / 2.0d, useTime / 20.0d);
-//                int particleNum = 36 + 36 * (i - 1) + 36 * Math.max(0, i - 2) + 36 * Math.max(0, i - 3);
-//                double dis = 4 * i;
-//                spawnCircleParticle((Player) living, world, radius, particleNum, dis, i);
-//            }
 
             if (world.isClientSide) {
                 // === 客户端处理音效 ===
@@ -157,42 +147,6 @@ public class InfinityBow extends BowItem {
         else if (time > 50 && time <= 100) return 2;
         else if (time > 100 && time <= 150) return 3;
         else return 4;
-    }
-
-    /**
-     * 生成垂直于玩家视线的粒子圆
-     * @param player 玩家
-     * @param world 世界
-     * @param radius 粒子圆半径
-     * @param num 粒子生成数量
-     * @param dis 粒子生成与玩家距离
-     */
-    public void spawnCircleParticle(Player player, Level world, double radius, int num, double dis, int j){
-        Vec3 lookDirection = player.getLookAngle().normalize();
-
-        // 计算垂直于视线方向的向量
-        Vec3 up = new Vec3(0, 1, 0);
-        Vec3 right = lookDirection.cross(up).normalize();
-        Vec3 upPerpendicular = lookDirection.cross(right).normalize();
-
-        // 生成圆形粒子效果
-        for (int i = 0; i < num; i++) {
-            double angle = 2 * Math.PI / num * i; //角度
-            double xOffset = Math.cos(angle) * radius;
-            double zOffset = Math.sin(angle) * radius;
-
-            Vec3 particlePosition = player.getEyePosition(1.0f).add(lookDirection.scale(dis)).add(right.scale(xOffset)).add(upPerpendicular.scale(zOffset));
-
-            // 添加粒子
-            if (j == 1)
-                world.addParticle(ParticleTypes.FLAME, particlePosition.x, particlePosition.y, particlePosition.z, 0, 0, 0);
-            else if (j == 2)
-                world.addParticle(ParticleTypes.DRAGON_BREATH, particlePosition.x, particlePosition.y, particlePosition.z, 0, 0, 0);
-            else if (j == 3)
-                world.addParticle(ParticleTypes.HAPPY_VILLAGER, particlePosition.x, particlePosition.y, particlePosition.z, 0, 0, 0);
-            else if (j == 4)
-                world.addParticle(ParticleTypes.CRIT, particlePosition.x, particlePosition.y, particlePosition.z, 0, 0, 0);
-        }
     }
 
     @Override
@@ -293,12 +247,11 @@ public class InfinityBow extends BowItem {
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int pSlotId, boolean pIsSelected) {
         int damage = stack.getDamageValue();
         if (damage > 0){
-            stack.getOrCreateTag().putInt("Damage", 0);
+            stack.setDamageValue(0);
         }
     }
 
     //创建一个能被快速捡起的物品实体
-    @org.jetbrains.annotations.Nullable
     @Override
     public Entity createEntity(Level level, Entity location, ItemStack stack) {
         return new EndlessItemEntity(level, location, stack);

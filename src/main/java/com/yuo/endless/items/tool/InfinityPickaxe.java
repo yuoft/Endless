@@ -16,6 +16,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
+import javax.annotation.Nullable;
 import java.util.Map;
 import java.util.function.Consumer;
 
@@ -106,12 +107,12 @@ public class InfinityPickaxe extends PickaxeItem {
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int pSlotId, boolean pIsSelected) {
         int damage = stack.getDamageValue();
         if (damage > 0){
-            stack.getOrCreateTag().putInt("Damage", 0);
+            stack.setDamageValue(0);
         }
     }
 
     //创建一个能被快速捡起的物品实体
-    @org.jetbrains.annotations.Nullable
+    @Nullable
     @Override
     public Entity createEntity(Level level, Entity location, ItemStack stack) {
         return new EndlessItemEntity(level, location, stack);

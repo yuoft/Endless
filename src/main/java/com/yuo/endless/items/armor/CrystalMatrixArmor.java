@@ -14,8 +14,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 public class CrystalMatrixArmor extends ArmorItem {
-    private static final String TAG_PHANTOM_INK = "phantomInk";
-
     public CrystalMatrixArmor(ArmorMaterial material, Type slot) {
         super(material, slot, new Properties().stacksTo(1));
     }

@@ -25,7 +25,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-import javax.annotation.Nullable;
 import java.util.function.Consumer;
 
 public class InfinityArrow extends Item {
@@ -44,14 +43,6 @@ public class InfinityArrow extends Item {
         stack.getOrCreateTag().putBoolean("Unbreakable",true);
         return super.onEntityItemUpdate(stack, entity);
     }
-//    @Override
-//    public void fillItemCategory(CreativeModeTab tab, NonNullList<ItemStack> items) {
-//        if (this.allowdedIn(tab)){
-//            ItemStack stack = new ItemStack(this);
-//            stack.getOrCreateTag().putBoolean("Unbreakable",true);
-//            items.add(stack);
-//        }
-//    }
 
     @Override
     public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot pSlot) {
@@ -119,10 +110,10 @@ public class InfinityArrow extends Item {
     }
 
     @Override
-    public void inventoryTick(ItemStack pStack, Level pLevel, Entity pEntity, int pSlotId, boolean pIsSelected) {
-        int damage = pStack.getDamageValue();
+    public void inventoryTick(ItemStack stack, Level pLevel, Entity pEntity, int pSlotId, boolean pIsSelected) {
+        int damage = stack.getDamageValue();
         if (damage > 0){
-            pStack.getOrCreateTag().putInt("Damage", 0);
+            stack.setDamageValue(0);
         }
     }
 
@@ -131,7 +122,6 @@ public class InfinityArrow extends Item {
         return true;
     }
 
-    @Nullable
     @Override
     public Entity createEntity(Level world, Entity location, ItemStack itemstack) {
         return new EndlessItemEntity(world, location, itemstack);

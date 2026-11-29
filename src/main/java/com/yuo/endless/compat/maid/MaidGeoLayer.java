@@ -10,7 +10,6 @@ import com.github.tartaricacid.touhoulittlemaid.geckolib3.geo.IGeoEntityRenderer
 import com.github.tartaricacid.touhoulittlemaid.geckolib3.geo.animated.AnimatedGeoModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.yuo.endless.client.AvaritiaShaders;
 import com.yuo.endless.client.model.InfinityArmorModel;
 import com.yuo.endless.client.render.EndlessRenderTypes;
 import com.yuo.endless.event.EventHandler;
@@ -26,7 +25,7 @@ public class MaidGeoLayer<T extends Mob, R extends IGeoEntityRenderer<T>> extend
     public MaidGeoLayer(R renderer) {
         super(renderer);
         this.geoEntityRenderer = renderer;
-        this.cachedWingModel = new InfinityArmorModel(MaidLayer.rebuildWings().bakeRoot(), 0);
+        this.cachedWingModel = new InfinityArmorModel(InfinityArmorModel.rebuildWings().bakeRoot(), 0);
     }
 
     @Override

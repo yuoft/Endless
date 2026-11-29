@@ -3,7 +3,7 @@
 #define M_PI 3.1415926535897932384626433832795
 #moj_import <fog.glsl>
 const int cosmiccount = 10;
-const int cosmicoutof = 101;
+const int cosmicoutof = 201;
 const float lightmix = 0.2f;
 uniform sampler2D Sampler0;
 uniform vec4 ColorModulator;
