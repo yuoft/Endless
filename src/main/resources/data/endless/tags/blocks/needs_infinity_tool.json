@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "endless:infinity_block"
+    "endless:infinity_block",
+    "endless:cosmic_block"
   ]
 }

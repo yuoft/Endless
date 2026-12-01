@@ -1,5 +1,6 @@
 package com.yuo.endless.world;
 
+import com.mojang.datafixers.util.Pair;
 import com.yuo.endless.EndlessUtils;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
@@ -7,60 +8,206 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstapContext;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.util.valueproviders.ConstantInt;
-import net.minecraft.world.level.biome.BiomeSource;
-import net.minecraft.world.level.biome.Biomes;
-import net.minecraft.world.level.biome.FixedBiomeSource;
+import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.*;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
-import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
-import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.*;
+import net.minecraft.world.level.levelgen.placement.CaveSurface;
+import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.OptionalLong;
 
+/**
+ * 无尽维度。
+ * <p>
+ * 维度本体（浮空岛地形）由两个静态数据文件提供：
+ * <ul>
+ *   <li>{@code data/endless/dimension/endless_dimension.json}</li>
+ *   <li>{@code data/endless/worldgen/noise_settings/endless_terrain.json}（原版浮空岛密度函数，高度 0~256）</li>
+ * </ul>
+ * 维度类型（{@link #MOD_DIM_TYPE}）由 datagen 生成。
+ */
 public class ModDimensions {
-    public static final ResourceKey<LevelStem> TEST_LEVEL_STEM = ResourceKey.create(Registries.LEVEL_STEM, EndlessUtils.fa("test_dimension"));
-    public static final ResourceKey<DimensionType> TEST_DIM_TYPE = ResourceKey.create(Registries.DIMENSION_TYPE,EndlessUtils.fa("test_type"));
 
-    // 这个方法将被 Datagen 调用
+    /** 维度生成配置（静态 json） */
+    public static final ResourceKey<LevelStem> MOD_LEVEL_STEM = ResourceKey.create(Registries.LEVEL_STEM, EndlessUtils.fa("endless_dimension"));
+    /**
+     * 维度基础配置（datagen：dimension_type/endless_type.json）
+     */
+    public static final ResourceKey<DimensionType> MOD_DIM_TYPE = ResourceKey.create(Registries.DIMENSION_TYPE, EndlessUtils.fa("endless_type"));
+    /**
+     * 本维度对应的 Level（传送、判断用）
+     */
+    public static final ResourceKey<Level> ENDLESS_LEVEL = ResourceKey.create(Registries.DIMENSION, MOD_LEVEL_STEM.location());
+    /**
+     * 地形生成设置（静态 json：浮空岛）
+     */
+    public static final ResourceKey<NoiseGeneratorSettings> ENDLESS_TERRAIN = ResourceKey.create(Registries.NOISE_SETTINGS, EndlessUtils.fa("endless_terrain"));
+
+    /** 最低高度：0 */
+    public static final int MIN_Y = 0;
+    /** 维度总高度：0 ~ 256 */
+    public static final int HEIGHT = 256;
+
+    /** 世界之塑的默认落点（会被床/重生点覆盖） */
+    public static final int SPAWN_X = 0;
+    public static final int SPAWN_Z = 0;
+
+    /** 维度基础生成配置*/
     public static void bootstrapDimensionType(BootstapContext<DimensionType> context) {
-        context.register(TEST_DIM_TYPE, new DimensionType(
-                OptionalLong.empty(), // 固定时间（empty 为正常昼夜循环）
-                true,  // hasSkyLight: 是否有天空光
-                false, // hasCeiling: 是否有天花板（如下界基岩顶）
-                false, // ultrawarm: 是否极热（如下界）
-                true,  // natural: 是否是自然维度（影响指南针等）
-                1.0,   // coordinateScale: 坐标缩放（下界为 8.0）
-                true,  // bedWorks: 床是否正常工作
-                false, // respawnAnchorWorks: 重生锚是否工作
-                0,     // minY: 最小高度
-                256,   // height: 总高度
-                256,   // logicalHeight: 逻辑高度
-                BlockTags.INFINIBURN_OVERWORLD, // 火焰在此维度不会熄灭的方块标签
-                BuiltinDimensionTypes.OVERWORLD_EFFECTS, // 天空效果（可自定义）
-                1.0f,  // ambientLight: 环境光亮度
-                new DimensionType.MonsterSettings(false, false, ConstantInt.of(0), 0) // 怪物生成设置
+        context.register(MOD_DIM_TYPE, new DimensionType(
+                OptionalLong.empty(),           // 固定时间（empty = 正常昼夜循环）
+                true,                           // hasSkyLight：有天空光，白天亮、可以睡觉
+                false,                          // hasCeiling：没有天花板
+                false,                          // ultrawarm：不极热（水不会蒸发、床不会爆炸）
+                true,                           // natural：自然维度（床、指南针、重生点都要它）
+                1.0,                            // coordinateScale：与主世界 1:1
+                true,                           // bedWorks：床可以睡、可以设重生点
+                false,                          // respawnAnchorWorks：不用重生锚
+                MIN_Y,                          // minY
+                HEIGHT,                         // height
+                HEIGHT,                         // logicalHeight（<=384）
+                BlockTags.INFINIBURN_OVERWORLD, // 火焰不会熄灭的方块标签
+                EndlessUtils.fa("endless_effects"), // 天空/云效果（客户端注册，云层抬到 y=320）
+                0.0F,                           // ambientLight：0 = 和主世界一样靠天空光
+                new DimensionType.MonsterSettings(false, true, UniformInt.of(0, 7), 0)
         ));
     }
 
+    /** 维度群系和地形生成配置*/
     public static void bootstrapLevelStem(BootstapContext<LevelStem> context) {
-        // 获取已注册的维度类型
         HolderGetter<DimensionType> dimensionTypes = context.lookup(Registries.DIMENSION_TYPE);
-        Holder<DimensionType> dimType = dimensionTypes.getOrThrow(TEST_DIM_TYPE);
+        Holder<DimensionType> dimType = dimensionTypes.getOrThrow(MOD_DIM_TYPE);
 
-        // 选择生物群系源，这里复用主世界的生物群系
-        BiomeSource biomeSource = new FixedBiomeSource(context.lookup(Registries.BIOME).getOrThrow(Biomes.PLAINS));
+        HolderGetter<Biome> biomes = context.lookup(Registries.BIOME);
 
-        // 选择噪声生成设置，这里复用主世界的"amplified"（放大化）地形
+        Holder<Biome> endlessBiome = biomes.getOrThrow(ModBiomes.ENDLESS_BIOME);
+        Holder<Biome> desert = biomes.getOrThrow(Biomes.DESERT);
+        Holder<Biome> jungle = biomes.getOrThrow(Biomes.JUNGLE);
+        Holder<Biome> snowy = biomes.getOrThrow(Biomes.SNOWY_PLAINS);
+
+        List<Pair<Climate.ParameterPoint, Holder<Biome>>> entries = new ArrayList<>();
+
+        // ================== 1. 主体群系：无尽群系 (占据所有怪异度中间范围，80%以上面积) ==================
+        entries.add(Pair.of(Climate.parameters(
+                Climate.Parameter.span(-1.0f, 1.0f), // 温度不限
+                Climate.Parameter.span(-1.0f, 1.0f), // 湿度不限
+                Climate.Parameter.span(-1.0f, 1.0f), // 大陆度不限
+                Climate.Parameter.span(-1.0f, 1.0f), // 侵蚀度不限
+                Climate.Parameter.span(-1.0f, 1.0f), // 深度不限
+                Climate.Parameter.span(-0.8f, 0.8f), // 怪异度核心区
+                0L), endlessBiome));
+
+        // ================== 2. 稀有群系：出现在怪异度边缘，打碎成细碎斑块 ==================
+
+        // 雪原：冷（温度 <-0.45），且怪异度极端
+        entries.add(Pair.of(Climate.parameters(
+                Climate.Parameter.span(-1.0f, -0.45f),
+                Climate.Parameter.span(-1.0f, 1.0f),
+                Climate.Parameter.span(-1.0f, 1.0f),
+                Climate.Parameter.span(-1.0f, 1.0f),
+                Climate.Parameter.span(-1.0f, 1.0f),
+                Climate.Parameter.span(-1.0f, -0.8f), // 极端怪异度区
+                0L), snowy));
+        entries.add(Pair.of(Climate.parameters(
+                Climate.Parameter.span(-1.0f, -0.45f),
+                Climate.Parameter.span(-1.0f, 1.0f),
+                Climate.Parameter.span(-1.0f, 1.0f),
+                Climate.Parameter.span(-1.0f, 1.0f),
+                Climate.Parameter.span(-1.0f, 1.0f),
+                Climate.Parameter.span(0.8f, 1.0f), // 另一侧的极端怪异度区
+                0L), snowy));
+
+        // 沙漠：干（湿度 <-0.1），且怪异度极端
+        entries.add(Pair.of(Climate.parameters(
+                Climate.Parameter.span(-0.45f, 1.0f), // 温度偏暖
+                Climate.Parameter.span(-1.0f, -0.1f), // 干燥
+                Climate.Parameter.span(-1.0f, 1.0f),
+                Climate.Parameter.span(-1.0f, 1.0f),
+                Climate.Parameter.span(-1.0f, 1.0f),
+                Climate.Parameter.span(-1.0f, -0.8f),
+                0L), desert));
+        entries.add(Pair.of(Climate.parameters(
+                Climate.Parameter.span(-0.45f, 1.0f),
+                Climate.Parameter.span(-1.0f, -0.1f),
+                Climate.Parameter.span(-1.0f, 1.0f),
+                Climate.Parameter.span(-1.0f, 1.0f),
+                Climate.Parameter.span(-1.0f, 1.0f),
+                Climate.Parameter.span(0.8f, 1.0f),
+                0L), desert));
+
+        // 丛林：湿（湿度 >-0.1），且怪异度极端
+        entries.add(Pair.of(Climate.parameters(
+                Climate.Parameter.span(-0.45f, 1.0f), // 温度偏暖
+                Climate.Parameter.span(-0.1f, 1.0f),  // 湿润
+                Climate.Parameter.span(-1.0f, 1.0f),
+                Climate.Parameter.span(-1.0f, 1.0f),
+                Climate.Parameter.span(-1.0f, 1.0f),
+                Climate.Parameter.span(-1.0f, -0.8f),
+                0L), jungle));
+        entries.add(Pair.of(Climate.parameters(
+                Climate.Parameter.span(-0.45f, 1.0f),
+                Climate.Parameter.span(-0.1f, 1.0f),
+                Climate.Parameter.span(-1.0f, 1.0f),
+                Climate.Parameter.span(-1.0f, 1.0f),
+                Climate.Parameter.span(-1.0f, 1.0f),
+                Climate.Parameter.span(0.8f, 1.0f),
+                0L), jungle));
+
+        // 构建多群系源
+        BiomeSource biomeSource = MultiNoiseBiomeSource.createFromList(new Climate.ParameterList<>(entries));
+
         HolderGetter<NoiseGeneratorSettings> noiseSettings = context.lookup(Registries.NOISE_SETTINGS);
-        Holder<NoiseGeneratorSettings> noiseSetting = noiseSettings.getOrThrow(NoiseGeneratorSettings.FLOATING_ISLANDS);
+        Holder<NoiseGeneratorSettings> noiseSetting = noiseSettings.getOrThrow(ENDLESS_TERRAIN);
 
-        // 创建噪声区块生成器
         ChunkGenerator generator = new NoiseBasedChunkGenerator(biomeSource, noiseSetting);
 
-        // 将维度类型和生成器组合成 LevelStem
-        context.register(TEST_LEVEL_STEM, new LevelStem(dimType, generator));
+        context.register(MOD_LEVEL_STEM, new LevelStem(dimType, generator));
+    }
+
+    /** 地形生成配置*/
+    public static void bootstrapNoiseSettings(BootstapContext<NoiseGeneratorSettings> context) {
+        // 1. 获取密度函数和噪声的查询器
+        HolderGetter<DensityFunction> densityFunctions = context.lookup(Registries.DENSITY_FUNCTION);
+        HolderGetter<NormalNoise.NoiseParameters> noises = context.lookup(Registries.NOISE);
+
+        // 2. 调用原版的浮空岛噪声路由
+        NoiseRouter router = NoiseRouterData.floatingIslands(densityFunctions, noises);
+
+        // 3. 配置地表方块（草方块、泥土）
+        SurfaceRules.RuleSource surfaceRule = SurfaceRules.sequence(
+                // 地表一层草方块
+                SurfaceRules.ifTrue(
+                        SurfaceRules.stoneDepthCheck(0, false, CaveSurface.FLOOR),
+                        SurfaceRules.state(Blocks.GRASS_BLOCK.defaultBlockState())
+                ),
+                // 草方块下面 4 格泥土
+                SurfaceRules.ifTrue(
+                        SurfaceRules.stoneDepthCheck(0, true, CaveSurface.FLOOR),
+                        SurfaceRules.state(Blocks.DIRT.defaultBlockState())
+                )
+        );
+
+        // 4. 注册 NoiseGeneratorSettings（噪声生成设置）
+        // 这个类决定了维度的基础地形生成规则，相当于 JSON 里的 worldgen/noise_settings
+        context.register(ENDLESS_TERRAIN, new NoiseGeneratorSettings(
+                new NoiseSettings(0, 256, 2, 1),  // 维度的高度与噪声采样精度 作用：定义世界从 Y=0 到 Y=256。水平采样率 2，垂直采样率 1，决定了地形的平滑度与细节。
+                Blocks.STONE.defaultBlockState(), //默认固体方块 作用：当密度函数计算大于 0（即陆地/岛屿内部）时，默认填充的方块。这里填石头。
+                Blocks.WATER.defaultBlockState(), //默认流体方块 作用：当密度函数计算小于 0（即空气/海洋）且高度低于海平面时，填充的流体。这里填水。
+                router,// 作用：使用原版末地的 floatingIslands（浮空岛）噪声路由。
+                surfaceRule,//地表规则 作用：决定了岛屿表面的方块替换逻辑（例如把表层石头替换为草方块和泥土，底部替换为基岩）。
+                List.of(), //出生点目标 作用：用于辅助计算世界出生点。留空（List.of()）则使用默认的出生点逻辑。
+                0,//海平面高度 作用：低于该高度的空气会被水填充。由于是浮空岛，设置太高会导致下面全是水，这里设为 0。
+                false, //禁用自然怪物生成 作用：false 表示不禁用。具体生成什么怪物由生物群系（ModBiomes）控制。
+                false,//启用含水层 作用：false 表示关闭。如果开启，浮空岛内部的洞穴会随机生成液态水，容易导致水流破坏浮空岛结构。
+                false,//启用大型矿脉 作用：false 表示关闭（如原版 1.18+ 的大型铜矿脉、铁矿脉）。我们的矿物由自己定义的 PlacedFeature 控制。
+                false // 作用：false 表示使用新的随机数生成器，地形分布更现代。
+        ));
     }
 }

@@ -55,7 +55,7 @@ void main (void) {
     float ca = cos(-yaw);
     dir = normalize(vec4(dir.z * sa + dir.x * ca, dir.y, dir.z * ca - dir.x * sa, 0));
     vec4 ray;
-    for (int i=0; i<24; i++) {
+    for (int i=0; i<16; i++) {
         int mult = max(16-i, 1);
         int j = i + 7;
         float rand1 = (j * j * 4321 + j * 8) * 2.0F;
@@ -109,7 +109,7 @@ void main (void) {
             cosmictex.y = vmin * (1.0-orv) + vmax * orv;
             tcol = texture(Sampler0, cosmictex);
             //星星颜色
-            float a = max(max(tcol.r, tcol.g), tcol.b) * (0.5 + (1.0/mult) * 1.0) * (1.0-smoothstep(0.15, 0.48, abs(rawv-0.5)));
+            float a = tcol.r * (0.5 + (1.0/mult) * 1.0) * (1.0-smoothstep(0.15, 0.48, abs(rawv-0.5)));
             float r = (mod(rand1, 29.0)/29.0) * 0.3 + 0.4;
             float g = (mod(rand2, 35.0)/35.0) * 0.4 + 0.6;
             float b = (mod(rand1, 17.0)/17.0) * 0.3 + 0.7;
@@ -119,7 +119,7 @@ void main (void) {
 
     vec3 shade = vertexColor.rgb * (lightmix) + vec3(1.0-lightmix,1.0-lightmix,1.0-lightmix);
     col.rgb *= shade;
-    col.a = mask.r * opacity;
+    col.a *= mask.r * opacity;
     col = clamp(col,0.0,1.0);
     fragColor = linear_fog(col * ColorModulator, vertexDistance, FogStart, FogEnd, FogColor);
 }

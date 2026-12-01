@@ -81,6 +81,7 @@ public class InfinityArmor extends ArmorItem {
         }
     }
 
+
     /**
      *  清除所有负面效果
      */

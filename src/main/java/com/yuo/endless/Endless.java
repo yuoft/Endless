@@ -46,5 +46,9 @@ public class Endless {
         EndlessBiomeModifiers.BIOME_MODIFIER_SERIALIZERS.register(modEventBus);
         proxy.registerHandlers(modEventBus);
 
+        /**
+         * 新维度完善:/execute in endless:endless_dimension run tp @s 0 100 0
+         * 星空块加合成
+         */
     }
 }

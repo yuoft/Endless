@@ -1,6 +1,7 @@
 package com.yuo.endless.event;
 
 import com.yuo.endless.client.AvaritiaShaders;
+import com.yuo.endless.client.EndlessDimensionEffects;
 import com.yuo.endless.client.model.CosmicModelLoader;
 import com.yuo.endless.client.model.HaloItemModelLoader;
 import com.yuo.endless.client.model.InfinityArmorModel;
@@ -64,10 +65,15 @@ public class ClientEventHandler {
         }
     }
 
+    //无尽维度的天空/云层表现（云层抬高，避免切在浮空岛中间）
+    @SubscribeEvent
+    public static void registerDimensionEffects(RegisterDimensionSpecialEffectsEvent event) {
+        event.register(EndlessUtils.fa("endless_effects"), new EndlessDimensionEffects());
+    }
+
     //实体渲染注册
     @SubscribeEvent
-    public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(EndlessEntityTypes.ENDEST_PEARL.get(), ThrownItemRenderer::new); //投掷物渲染
+    public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {        event.registerEntityRenderer(EndlessEntityTypes.ENDEST_PEARL.get(), ThrownItemRenderer::new); //投掷物渲染
         event.registerEntityRenderer(EndlessEntityTypes.INFINITY_ARROW.get(), InfinityArrowRender::new);
         event.registerEntityRenderer(EndlessEntityTypes.INFINITY_FIREWORK.get(), InfinityFireWorkRender::new);
         event.registerEntityRenderer(EndlessEntityTypes.INFINITY_ARROW_SUB.get(), InfinityArrowSubRender::new);

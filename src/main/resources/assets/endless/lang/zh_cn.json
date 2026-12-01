@@ -160,6 +160,10 @@
   "message.endless.world_gen.no_structures": "§c当前维度没有可用的结构！",
   "message.endless.world_gen.generate_fail": "§c无法在此处生成结构：%s",
   "message.endless.world_gen.success": "§a已生成结构：§e%s §7(覆盖 %s 个区块)",
+  "message.endless.world_gen.teleport": "§a已抵达 %s §7(%s, %s, %s)",
+  "message.endless.world_gen.no_dimension": "§c目标维度未加载！",
+  "dimension.endless.endless_dimension": "无尽维度",
+  "biome.endless.endless_biome": "无尽平原",
 
   "advancements.endless.diamond_lattice.title": "无尽贪婪·伪",
   "advancements.endless.diamond_lattice.desc": "获得钻石晶格，这是噩梦的开始",
