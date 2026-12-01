@@ -94,70 +94,70 @@ public class ModDimensions {
 
         List<Pair<Climate.ParameterPoint, Holder<Biome>>> entries = new ArrayList<>();
 
-        // ================== 1. 主体群系：无尽群系 (占据所有怪异度中间范围，80%以上面积) ==================
+        // ================== 1. 主体群系：无尽群系 (占据中间约 60% 的面积) ==================
         entries.add(Pair.of(Climate.parameters(
                 Climate.Parameter.span(-1.0f, 1.0f), // 温度不限
                 Climate.Parameter.span(-1.0f, 1.0f), // 湿度不限
                 Climate.Parameter.span(-1.0f, 1.0f), // 大陆度不限
                 Climate.Parameter.span(-1.0f, 1.0f), // 侵蚀度不限
                 Climate.Parameter.span(-1.0f, 1.0f), // 深度不限
-                Climate.Parameter.span(-0.8f, 0.8f), // 怪异度核心区
+                Climate.Parameter.span(-0.6f, 0.6f), // 【扩大】核心怪异度区，占比大幅增加
                 0L), endlessBiome));
 
-        // ================== 2. 稀有群系：出现在怪异度边缘，打碎成细碎斑块 ==================
+        // ================== 2. 稀有群系：出现在怪异度边缘，打碎成斑块 ==================
 
-        // 雪原：冷（温度 <-0.45），且怪异度极端
+        // 雪原：冷（温度 < -0.2）
         entries.add(Pair.of(Climate.parameters(
-                Climate.Parameter.span(-1.0f, -0.45f),
+                Climate.Parameter.span(-1.0f, -0.2f),
                 Climate.Parameter.span(-1.0f, 1.0f),
                 Climate.Parameter.span(-1.0f, 1.0f),
                 Climate.Parameter.span(-1.0f, 1.0f),
                 Climate.Parameter.span(-1.0f, 1.0f),
-                Climate.Parameter.span(-1.0f, -0.8f), // 极端怪异度区
+                Climate.Parameter.span(-1.0f, -0.6f), // 左侧极端区
                 0L), snowy));
         entries.add(Pair.of(Climate.parameters(
-                Climate.Parameter.span(-1.0f, -0.45f),
+                Climate.Parameter.span(-1.0f, -0.2f),
                 Climate.Parameter.span(-1.0f, 1.0f),
                 Climate.Parameter.span(-1.0f, 1.0f),
                 Climate.Parameter.span(-1.0f, 1.0f),
                 Climate.Parameter.span(-1.0f, 1.0f),
-                Climate.Parameter.span(0.8f, 1.0f), // 另一侧的极端怪异度区
+                Climate.Parameter.span(0.6f, 1.0f), // 右侧极端区
                 0L), snowy));
 
-        // 沙漠：干（湿度 <-0.1），且怪异度极端
+        // 沙漠：暖且干（温度 > -0.2, 湿度 < 0）
         entries.add(Pair.of(Climate.parameters(
-                Climate.Parameter.span(-0.45f, 1.0f), // 温度偏暖
-                Climate.Parameter.span(-1.0f, -0.1f), // 干燥
+                Climate.Parameter.span(-0.2f, 1.0f),
+                Climate.Parameter.span(-1.0f, 0.0f),
                 Climate.Parameter.span(-1.0f, 1.0f),
                 Climate.Parameter.span(-1.0f, 1.0f),
                 Climate.Parameter.span(-1.0f, 1.0f),
-                Climate.Parameter.span(-1.0f, -0.8f),
+                Climate.Parameter.span(-1.0f, -0.6f),
                 0L), desert));
         entries.add(Pair.of(Climate.parameters(
-                Climate.Parameter.span(-0.45f, 1.0f),
-                Climate.Parameter.span(-1.0f, -0.1f),
+                Climate.Parameter.span(-0.2f, 1.0f),
+                Climate.Parameter.span(-1.0f, 0.0f),
                 Climate.Parameter.span(-1.0f, 1.0f),
                 Climate.Parameter.span(-1.0f, 1.0f),
                 Climate.Parameter.span(-1.0f, 1.0f),
-                Climate.Parameter.span(0.8f, 1.0f),
+                Climate.Parameter.span(0.6f, 1.0f),
                 0L), desert));
 
-        // 丛林：湿（湿度 >-0.1），且怪异度极端
+        // 丛林：暖且湿（温度 > -0.2, 湿度 > 0）
         entries.add(Pair.of(Climate.parameters(
-                Climate.Parameter.span(-0.45f, 1.0f), // 温度偏暖
-                Climate.Parameter.span(-0.1f, 1.0f),  // 湿润
+                Climate.Parameter.span(-0.2f, 1.0f),
+                Climate.Parameter.span(0.0f, 1.0f),
                 Climate.Parameter.span(-1.0f, 1.0f),
                 Climate.Parameter.span(-1.0f, 1.0f),
                 Climate.Parameter.span(-1.0f, 1.0f),
-                Climate.Parameter.span(-1.0f, -0.8f),
+                Climate.Parameter.span(-1.0f, -0.6f),
                 0L), jungle));
         entries.add(Pair.of(Climate.parameters(
-                Climate.Parameter.span(-0.45f, 1.0f),
-                Climate.Parameter.span(-0.1f, 1.0f),
+                Climate.Parameter.span(-0.2f, 1.0f),
+                Climate.Parameter.span(0.0f, 1.0f),
                 Climate.Parameter.span(-1.0f, 1.0f),
                 Climate.Parameter.span(-1.0f, 1.0f),
                 Climate.Parameter.span(-1.0f, 1.0f),
-                Climate.Parameter.span(0.8f, 1.0f),
+                Climate.Parameter.span(0.6f, 1.0f),
                 0L), jungle));
 
         // 构建多群系源

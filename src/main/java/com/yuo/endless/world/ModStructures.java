@@ -37,7 +37,7 @@ import java.util.Optional;
 /**
  * 模组结构
  */
-public final class ModStructures {
+public class ModStructures {
 
     // 结构本体
     public static final ResourceKey<Structure> INFINITY_ROOM = ResourceKey.create(Registries.STRUCTURE, EndlessUtils.fa("infinity_room"));
@@ -63,8 +63,7 @@ public final class ModStructures {
         Holder<StructureTemplatePool> empty = pools.getOrThrow(EMPTY_POOL);
 
         // 注册真正的空池：没有任何元素，作为 Jigsaw 拼接的终止符
-        context.register(EMPTY_POOL, new StructureTemplatePool(empty, List.of(),
-                StructureTemplatePool.Projection.RIGID));
+        context.register(EMPTY_POOL, new StructureTemplatePool(empty, List.of(), StructureTemplatePool.Projection.RIGID));
 
         // 注册无限房间的模板池：
         // 只有一个元素 infinity_room.nbt，权重为 1，投影为 RIGID（固定投影，不随地形旋转）

@@ -56,7 +56,7 @@ public class WorldGenItem extends Item {
         ItemStack stack = player.getItemInHand(hand);
 
         // 传送（只在服务端执行）
-        if (player.isCrouching()){
+        if (player.isShiftKeyDown()){
             if (!level.isClientSide() && level instanceof ServerLevel serverLevel) {
                 return tryTeleport(serverLevel, player) ? InteractionResultHolder.success(stack)
                         : InteractionResultHolder.fail(stack);
@@ -75,7 +75,7 @@ public class WorldGenItem extends Item {
         }
         if (serverLevel.isClientSide) return InteractionResult.SUCCESS;
 
-        if (player.isCrouching()) {
+        if (player.isShiftKeyDown()) {
             return InteractionResult.PASS;
         }
 

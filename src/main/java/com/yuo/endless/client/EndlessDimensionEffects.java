@@ -1,11 +1,9 @@
 package com.yuo.endless.client;
 
 import net.minecraft.client.renderer.DimensionSpecialEffects;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.level.biome.AmbientParticleSettings;
 import net.minecraft.world.level.biome.BiomeSpecialEffects;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * 无尽维度的天空/云表现。
@@ -22,6 +20,7 @@ public class EndlessDimensionEffects extends DimensionSpecialEffects {
         super(CLOUD_HEIGHT, true, SkyType.NORMAL, false, false);
     }
 
+    /** 平原天空*/
     public static BiomeSpecialEffects getInstance() {
         return new BiomeSpecialEffects.Builder()
                 .waterColor(4159204)
@@ -43,17 +42,17 @@ public class EndlessDimensionEffects extends DimensionSpecialEffects {
                 .skyColor(0x2B1B4D)
 
                 // 【新增】添加环境粒子效果：像末地那样飘落的紫色星尘
-                .ambientParticle(new AmbientParticleSettings(ParticleTypes.END_ROD, 0.002F))
-
-                // 【新增】环境音效：偶尔听到空灵的洞穴声或末地风声
-                .ambientLoopSound(SoundEvents.AMBIENT_SOUL_SAND_VALLEY_LOOP)
+//                .ambientParticle(new AmbientParticleSettings(ParticleTypes.END_ROD, 0.002F))
+//
+//                // 【新增】环境音效：偶尔听到空灵的洞穴声或末地风声
+//                .ambientLoopSound(SoundEvents.AMBIENT_SOUL_SAND_VALLEY_LOOP)
                 // .ambientLoopSound(SoundEvents.AMBIENT_CAVE) // 也可以换成洞穴音效
 
                 .build();
     }
 
     @Override
-    public Vec3 getBrightnessDependentFogColor(Vec3 fogColor, float brightness) {
+    public @NotNull Vec3 getBrightnessDependentFogColor(Vec3 fogColor, float brightness) {
         return fogColor.multiply(brightness * 0.94F + 0.06F,
                 brightness * 0.94F + 0.06F,
                 brightness * 0.91F + 0.09F);
