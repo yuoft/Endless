@@ -164,6 +164,7 @@
   "message.endless.world_gen.success": "§a已生成结构：§e%s §7(覆盖 %s 个区块)",
   "message.endless.world_gen.teleport": "§a已抵达 %s §7(%s, %s, %s)",
   "message.endless.world_gen.no_dimension": "§c目标维度未加载！",
+  "dimension.minecraft.overworld": "主世界",
   "message.endless.void_protection": "§c你掉入了虚空，已被传送回安全高度！",
 
   "advancements.endless.diamond_lattice.title": "无尽贪婪·伪",

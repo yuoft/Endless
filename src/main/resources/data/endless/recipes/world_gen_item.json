@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "xyx",
+    "aza",
+    "xyx"
+  ],
+  "key": {
+    "x": {
+      "item": "endless:diamond_lattice"
+    },
+    "y": {
+      "item": "endless:neutronium_nugget"
+    },
+    "z": {
+      "item": "minecraft:writable_book"
+    },
+    "a": {
+      "item": "endless:infinity_nugget"
+    }
+  },
+  "result": {
+    "item": "endless:world_gen_item"
+  }
+}

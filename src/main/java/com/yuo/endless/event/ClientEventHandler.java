@@ -1,20 +1,21 @@
 package com.yuo.endless.event;
 
+import com.yuo.endless.Endless;
+import com.yuo.endless.EndlessUtils;
 import com.yuo.endless.client.AvaritiaShaders;
 import com.yuo.endless.client.EndlessDimensionEffects;
 import com.yuo.endless.client.model.CosmicModelLoader;
 import com.yuo.endless.client.model.HaloItemModelLoader;
 import com.yuo.endless.client.model.InfinityArmorModel;
 import com.yuo.endless.client.render.*;
-import com.yuo.endless.Endless;
 import com.yuo.endless.entity.EndlessEntityTypes;
 import com.yuo.endless.entity.InfinityMobEntity;
 import com.yuo.endless.items.EndlessItems;
 import com.yuo.endless.items.Singularity;
-import com.yuo.endless.EndlessUtils;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.renderer.entity.*;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;

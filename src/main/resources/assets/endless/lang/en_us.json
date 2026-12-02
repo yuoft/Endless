@@ -164,6 +164,7 @@
   "message.endless.world_gen.success": "§aGenerated structure: §e%s §7(Covered %s chunks)",
   "message.endless.world_gen.teleport": "§aArrived at %s §7(%s, %s, %s)",
   "message.endless.world_gen.no_dimension": "§cTarget dimension is not loaded!",
+  "dimension.minecraft.overworld": "Over World",
   "message.endless.void_protection": "§cThe void rejected you! Teleported to a safe height.",
 
   "advancements.endless.diamond_lattice.title":"Avaritia Endless",

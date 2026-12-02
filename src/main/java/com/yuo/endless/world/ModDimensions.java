@@ -64,7 +64,7 @@ public class ModDimensions {
     /** 维度基础生成配置*/
     public static void bootstrapDimensionType(BootstapContext<DimensionType> context) {
         context.register(MOD_DIM_TYPE, new DimensionType(
-                OptionalLong.empty(),           // 固定时间（empty = 正常昼夜循环）
+                OptionalLong.of(18000),           // 固定时间（empty = 正常昼夜循环） 永夜
                 true,                           // hasSkyLight：有天空光，白天亮、可以睡觉
                 false,                          // hasCeiling：没有天花板
                 false,                          // ultrawarm：不极热（水不会蒸发、床不会爆炸）
@@ -76,7 +76,7 @@ public class ModDimensions {
                 HEIGHT,                         // height
                 HEIGHT,                         // logicalHeight（<=384）
                 BlockTags.INFINIBURN_OVERWORLD, // 火焰不会熄灭的方块标签
-                EndlessUtils.fa("endless_effects"), // 天空/云效果（客户端注册，云层抬到 y=320）
+                EndlessUtils.fa("endless_effects"), // 天空/云效果（客户端注册，云层抬到 y=256）
                 0.0F,                           // ambientLight：0 = 和主世界一样靠天空光
                 new DimensionType.MonsterSettings(false, true, UniformInt.of(0, 7), 0)
         ));

@@ -3,29 +3,26 @@ package com.yuo.endless.event;
 import com.yuo.endless.Endless;
 import com.yuo.endless.world.ModDimensions;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.living.LivingExperienceDropEvent;
-import net.minecraftforge.event.entity.player.PlayerSleepInBedEvent;
-import net.minecraftforge.event.entity.player.PlayerWakeUpEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-import java.util.List;
 import java.util.UUID;
 
 /** 只处理新维度相关事件*/
@@ -41,9 +38,7 @@ public class DimensionEvent {
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
         // 只在服务端且 Tick 结束时执行
         if (event.phase == TickEvent.Phase.END && event.player instanceof ServerPlayer player) {
-
             if (player.level().dimension() == ModDimensions.ENDLESS_LEVEL) {
-
                 // 判断坐标低于 -64，并且处于掉落状态（Y轴速度为负）
                 if (player.getY() < -64 && player.getDeltaMovement().y < 0) {
 
@@ -62,30 +57,20 @@ public class DimensionEvent {
     }
 
     @SubscribeEvent
-    public static void onPlayerWakeUp(PlayerWakeUpEvent event) {
-        if (event.getEntity().level() instanceof ServerLevel serverLevel && serverLevel.dimension() == ModDimensions.ENDLESS_LEVEL) {
+    public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        if (event.getEntity().level().dimension() == ModDimensions.ENDLESS_LEVEL) {
+            if (event.getLevel().getBlockState(event.getPos()).is(BlockTags.BEDS)) {
+                // 3. 在服务端执行重生点设置
+                if (event.getEntity() instanceof ServerPlayer player) {
+                    // 手动设置玩家的重生点 - - 朝向 是否强制（false 表示玩家可以再次睡其他床重置）发送原版提示消息
+                    player.setRespawnPosition(ModDimensions.ENDLESS_LEVEL, event.getPos(), player.getYRot(), false, true);
+                    player.displayClientMessage(Component.translatable("block.minecraft.set_spawn"), true);
+                }
 
-            // 2. 如果玩家是正常睡醒的（而不是被打断），则推进时间
-            if (!event.wakeImmediately()) {
-                // 将时间设置为白天（例如 1000 ticks）
-                serverLevel.setDayTime(1000);
+                // 4. 取消事件，直接打断原版的睡觉判定（防止玩家躺下、无视怪物检查）
+                event.setCanceled(true);
+                event.setCancellationResult(InteractionResult.SUCCESS);
             }
-        }
-    }
-
-    @SubscribeEvent
-    public static void onPlayerSleepInBed(PlayerSleepInBedEvent event) {
-        Level level = event.getEntity().level();
-
-        if (level.dimension() != ModDimensions.ENDLESS_LEVEL) return;
-
-        // 获取床周围 8x5x8 的怪物（可以把你自定义的怪物类也加进去）
-        AABB area = new AABB(event.getPos()).inflate(8.0D, 5.0D, 8.0D);
-        List<Monster> monsters = level.getEntitiesOfClass(Monster.class, area);
-
-        // 如果附近有怪物，强制阻止睡觉
-        if (!monsters.isEmpty()) {
-            event.setResult(Player.BedSleepingProblem.NOT_SAFE);
         }
     }
 

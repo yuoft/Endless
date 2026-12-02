@@ -118,7 +118,7 @@ public class EndlessItems {
 	public static RegistryObject<BlockItem> infinityBox = ITEMS.register("infinity_chest",
 			() -> new BlockItem(EndlessBlocks.infinityBox.get(), BLOCK_TAB.stacksTo(1).fireResistant()));
 	public static RegistryObject<BlockItem> cosmicBlock = ITEMS.register("cosmic_block",
-			() -> new CosmicBlockItem(EndlessBlocks.cosmicBlock.get(), BLOCK_TAB.stacksTo(1).fireResistant()));
+			() -> new CosmicBlockItem(EndlessBlocks.cosmicBlock.get(), BLOCK_TAB));
 
 	//冰与火
 	public static void registerIafItem(){

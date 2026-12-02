@@ -53,7 +53,7 @@ public class WorldGenItem extends Item {
 
         // 传送（只在服务端执行）
         if (player.isShiftKeyDown()){
-            if (!level.isClientSide() && level instanceof ServerLevel serverLevel) {
+            if (!level.isClientSide() && level instanceof ServerLevel serverLevel && serverLevel.dimension() == Level.OVERWORLD) {
                 return tryTeleport(serverLevel, player) ? InteractionResultHolder.success(stack)
                         : InteractionResultHolder.fail(stack);
             }

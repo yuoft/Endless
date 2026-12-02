@@ -68,7 +68,7 @@ public class ModBiomes {
                 .hasPrecipitation(true)
                 .temperature(0.8F)
                 .downfall(0.4F)
-                .specialEffects(EndlessDimensionEffects.getInstance0())
+                .specialEffects(EndlessDimensionEffects.getInstance())
                 .mobSpawnSettings(spawn.build())
                 .generationSettings(generation.build())
                 .build());
