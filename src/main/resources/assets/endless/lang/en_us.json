@@ -155,6 +155,8 @@
   "endless.infinity_bucket.assume": "Assume Fluid:",
   "endless.text.recipe.count":"Recipe Count:%s",
 
+  "dimension.endless.endless_dimension": "Endless Dimension",
+  "biome.endless.endless_biome": "Endless Plains",
   "endless.message.login":"§bWelcome to this mod [Avaritia endless · pseudo], §aclick here§b to feedback!",
   "endless.message.login0":"§ahttps://space.bilibili.com/21854371",
   "message.endless.world_gen.no_structures": "§cNo structures available in this dimension!",
@@ -162,8 +164,7 @@
   "message.endless.world_gen.success": "§aGenerated structure: §e%s §7(Covered %s chunks)",
   "message.endless.world_gen.teleport": "§aArrived at %s §7(%s, %s, %s)",
   "message.endless.world_gen.no_dimension": "§cTarget dimension is not loaded!",
-  "dimension.endless.endless_dimension": "Endless Dimension",
-  "biome.endless.endless_biome": "Endless Plains",
+  "message.endless.void_protection": "§cThe void rejected you! Teleported to a safe height.",
 
   "advancements.endless.diamond_lattice.title":"Avaritia Endless",
   "advancements.endless.diamond_lattice.desc":"Obtain a diamond lattice.The Beginning of a Nightmare",

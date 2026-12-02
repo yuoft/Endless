@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "xyx",
+    "zzz",
+    "xyx"
+  ],
+  "key": {
+    "x": {
+      "item": "endless:crystal_matrix_ingot"
+    },
+    "y": {
+      "item": "endless:neutronium_ingot"
+    },
+    "z": {
+      "item": "endless:infinity_nugget"
+    }
+  },
+  "result": {
+    "item": "endless:cosmic_block"
+  }
+}

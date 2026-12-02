@@ -20,8 +20,7 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
  */
 public class ModBiomes {
 
-    public static final ResourceKey<Biome> ENDLESS_BIOME =
-            ResourceKey.create(Registries.BIOME, EndlessUtils.fa("endless_biome"));
+    public static final ResourceKey<Biome> ENDLESS_BIOME = ResourceKey.create(Registries.BIOME, EndlessUtils.fa("endless_biome"));
 
     public static void bootstrapBiomes(BootstapContext<Biome> context) {
         HolderGetter<PlacedFeature> placedFeatures = context.lookup(Registries.PLACED_FEATURE);

@@ -155,6 +155,8 @@
   "endless.infinity_bucket.assume": "装出：",
   "endless.text.recipe.count": "配方数量:%s",
 
+  "dimension.endless.endless_dimension": "无尽维度",
+  "biome.endless.endless_biome": "无尽平原",
   "endless.message.login": "§b欢迎游玩本模组[无尽贪婪·伪]，问题反馈§a点击此处!",
   "endless.message.login0": "§ahttps://space.bilibili.com/21854371",
   "message.endless.world_gen.no_structures": "§c当前维度没有可用的结构！",
@@ -162,8 +164,7 @@
   "message.endless.world_gen.success": "§a已生成结构：§e%s §7(覆盖 %s 个区块)",
   "message.endless.world_gen.teleport": "§a已抵达 %s §7(%s, %s, %s)",
   "message.endless.world_gen.no_dimension": "§c目标维度未加载！",
-  "dimension.endless.endless_dimension": "无尽维度",
-  "biome.endless.endless_biome": "无尽平原",
+  "message.endless.void_protection": "§c你掉入了虚空，已被传送回安全高度！",
 
   "advancements.endless.diamond_lattice.title": "无尽贪婪·伪",
   "advancements.endless.diamond_lattice.desc": "获得钻石晶格，这是噩梦的开始",

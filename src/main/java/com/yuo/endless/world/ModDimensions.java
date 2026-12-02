@@ -11,11 +11,13 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.*;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.*;
+import net.minecraft.world.level.levelgen.SurfaceRules.RuleSource;
 import net.minecraft.world.level.levelgen.placement.CaveSurface;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
@@ -91,74 +93,61 @@ public class ModDimensions {
         Holder<Biome> desert = biomes.getOrThrow(Biomes.DESERT);
         Holder<Biome> jungle = biomes.getOrThrow(Biomes.JUNGLE);
         Holder<Biome> snowy = biomes.getOrThrow(Biomes.SNOWY_PLAINS);
+        Holder<Biome> lushCaves = biomes.getOrThrow(Biomes.LUSH_CAVES); // 【新增】获取繁茂洞穴
 
         List<Pair<Climate.ParameterPoint, Holder<Biome>>> entries = new ArrayList<>();
 
-        // ================== 1. 主体群系：无尽群系 (占据中间约 60% 的面积) ==================
+        // ================== 1. 地表群系 (限制深度在 -1.0 ~ 0.2) ==================
+
+        // 无尽群系
+        entries.add(Pair.of(Climate.parameters(
+                Climate.Parameter.span(-0.4f, 0.4f),
+                Climate.Parameter.span(-0.4f, 0.4f),
+                Climate.Parameter.span(-1.0f, 1.0f),
+                Climate.Parameter.span(-1.0f, 1.0f),
+                Climate.Parameter.span(-1.0f, 0.2f), // 【修改】限制深度，给洞穴留出空间
+                Climate.Parameter.span(-1.0f, 1.0f),
+                0L), endlessBiome));
+
+        // 雪原
+        entries.add(Pair.of(Climate.parameters(
+                Climate.Parameter.span(-1.0f, -0.6f),
+                Climate.Parameter.span(-1.0f, 1.0f),
+                Climate.Parameter.span(-1.0f, 1.0f),
+                Climate.Parameter.span(-1.0f, 1.0f),
+                Climate.Parameter.span(-1.0f, 0.2f), // 【修改】
+                Climate.Parameter.span(-1.0f, 1.0f),
+                0L), snowy));
+
+        // 沙漠
+        entries.add(Pair.of(Climate.parameters(
+                Climate.Parameter.span(0.6f, 1.0f),
+                Climate.Parameter.span(-1.0f, 0.0f),
+                Climate.Parameter.span(-1.0f, 1.0f),
+                Climate.Parameter.span(-1.0f, 1.0f),
+                Climate.Parameter.span(-1.0f, 0.2f), // 【修改】
+                Climate.Parameter.span(-1.0f, 1.0f),
+                0L), desert));
+
+        // 丛林
+        entries.add(Pair.of(Climate.parameters(
+                Climate.Parameter.span(0.6f, 1.0f),
+                Climate.Parameter.span(0.0f, 1.0f),
+                Climate.Parameter.span(-1.0f, 1.0f),
+                Climate.Parameter.span(-1.0f, 1.0f),
+                Climate.Parameter.span(-1.0f, 0.2f), // 【修改】
+                Climate.Parameter.span(-1.0f, 1.0f),
+                0L), jungle));
+
+        // ================== 2. 地下群系：繁茂洞穴 (深度在 0.2 ~ 1.0) ==================
         entries.add(Pair.of(Climate.parameters(
                 Climate.Parameter.span(-1.0f, 1.0f), // 温度不限
                 Climate.Parameter.span(-1.0f, 1.0f), // 湿度不限
                 Climate.Parameter.span(-1.0f, 1.0f), // 大陆度不限
                 Climate.Parameter.span(-1.0f, 1.0f), // 侵蚀度不限
-                Climate.Parameter.span(-1.0f, 1.0f), // 深度不限
-                Climate.Parameter.span(-0.6f, 0.6f), // 【扩大】核心怪异度区，占比大幅增加
-                0L), endlessBiome));
-
-        // ================== 2. 稀有群系：出现在怪异度边缘，打碎成斑块 ==================
-
-        // 雪原：冷（温度 < -0.2）
-        entries.add(Pair.of(Climate.parameters(
-                Climate.Parameter.span(-1.0f, -0.2f),
-                Climate.Parameter.span(-1.0f, 1.0f),
-                Climate.Parameter.span(-1.0f, 1.0f),
-                Climate.Parameter.span(-1.0f, 1.0f),
-                Climate.Parameter.span(-1.0f, 1.0f),
-                Climate.Parameter.span(-1.0f, -0.6f), // 左侧极端区
-                0L), snowy));
-        entries.add(Pair.of(Climate.parameters(
-                Climate.Parameter.span(-1.0f, -0.2f),
-                Climate.Parameter.span(-1.0f, 1.0f),
-                Climate.Parameter.span(-1.0f, 1.0f),
-                Climate.Parameter.span(-1.0f, 1.0f),
-                Climate.Parameter.span(-1.0f, 1.0f),
-                Climate.Parameter.span(0.6f, 1.0f), // 右侧极端区
-                0L), snowy));
-
-        // 沙漠：暖且干（温度 > -0.2, 湿度 < 0）
-        entries.add(Pair.of(Climate.parameters(
-                Climate.Parameter.span(-0.2f, 1.0f),
-                Climate.Parameter.span(-1.0f, 0.0f),
-                Climate.Parameter.span(-1.0f, 1.0f),
-                Climate.Parameter.span(-1.0f, 1.0f),
-                Climate.Parameter.span(-1.0f, 1.0f),
-                Climate.Parameter.span(-1.0f, -0.6f),
-                0L), desert));
-        entries.add(Pair.of(Climate.parameters(
-                Climate.Parameter.span(-0.2f, 1.0f),
-                Climate.Parameter.span(-1.0f, 0.0f),
-                Climate.Parameter.span(-1.0f, 1.0f),
-                Climate.Parameter.span(-1.0f, 1.0f),
-                Climate.Parameter.span(-1.0f, 1.0f),
-                Climate.Parameter.span(0.6f, 1.0f),
-                0L), desert));
-
-        // 丛林：暖且湿（温度 > -0.2, 湿度 > 0）
-        entries.add(Pair.of(Climate.parameters(
-                Climate.Parameter.span(-0.2f, 1.0f),
-                Climate.Parameter.span(0.0f, 1.0f),
-                Climate.Parameter.span(-1.0f, 1.0f),
-                Climate.Parameter.span(-1.0f, 1.0f),
-                Climate.Parameter.span(-1.0f, 1.0f),
-                Climate.Parameter.span(-1.0f, -0.6f),
-                0L), jungle));
-        entries.add(Pair.of(Climate.parameters(
-                Climate.Parameter.span(-0.2f, 1.0f),
-                Climate.Parameter.span(0.0f, 1.0f),
-                Climate.Parameter.span(-1.0f, 1.0f),
-                Climate.Parameter.span(-1.0f, 1.0f),
-                Climate.Parameter.span(-1.0f, 1.0f),
-                Climate.Parameter.span(0.6f, 1.0f),
-                0L), jungle));
+                Climate.Parameter.span(0.2f, 1.0f),  // 【新增】只在地下深层生成
+                Climate.Parameter.span(-1.0f, 1.0f), // 怪异度不限
+                0L), lushCaves));
 
         // 构建多群系源
         BiomeSource biomeSource = MultiNoiseBiomeSource.createFromList(new Climate.ParameterList<>(entries));
@@ -170,7 +159,6 @@ public class ModDimensions {
 
         context.register(MOD_LEVEL_STEM, new LevelStem(dimType, generator));
     }
-
     /** 地形生成配置*/
     public static void bootstrapNoiseSettings(BootstapContext<NoiseGeneratorSettings> context) {
         // 1. 获取密度函数和噪声的查询器
@@ -180,18 +168,35 @@ public class ModDimensions {
         // 2. 调用原版的浮空岛噪声路由
         NoiseRouter router = NoiseRouterData.floatingIslands(densityFunctions, noises);
 
-        // 3. 配置地表方块（草方块、泥土）
         SurfaceRules.RuleSource surfaceRule = SurfaceRules.sequence(
-                // 地表一层草方块
-                SurfaceRules.ifTrue(
-                        SurfaceRules.stoneDepthCheck(0, false, CaveSurface.FLOOR),
-                        SurfaceRules.state(Blocks.GRASS_BLOCK.defaultBlockState())
+                // ================== 1. 繁茂洞穴专属方块 ==================
+                SurfaceRules.ifTrue(SurfaceRules.isBiome(Biomes.LUSH_CAVES),
+                        SurfaceRules.sequence(
+                                getRuleSource(0, false, CaveSurface.FLOOR, Blocks.MOSS_BLOCK),   // 表层 1 格苔藓块
+                                getRuleSource(1, true, CaveSurface.FLOOR, Blocks.CLAY),          // 下方几格黏土
+                                getRuleSource(0, false, CaveSurface.CEILING, Blocks.STONE)       // 洞穴底部铺石头
+                        )
                 ),
-                // 草方块下面 4 格泥土
-                SurfaceRules.ifTrue(
-                        SurfaceRules.stoneDepthCheck(0, true, CaveSurface.FLOOR),
-                        SurfaceRules.state(Blocks.DIRT.defaultBlockState())
-                )
+                // ================== 2. 沙漠群系 ==================
+                SurfaceRules.ifTrue(SurfaceRules.isBiome(Biomes.DESERT),
+                        SurfaceRules.sequence(
+                                getRuleSource(0, false, CaveSurface.FLOOR, Blocks.SAND),
+                                getRuleSource(1, true, CaveSurface.FLOOR, Blocks.SANDSTONE),
+                                getRuleSource(0, false, CaveSurface.CEILING, Blocks.SANDSTONE)
+                        )
+                ),
+                // ================== 3. 雪原群系 ==================
+                SurfaceRules.ifTrue(SurfaceRules.isBiome(Biomes.SNOWY_PLAINS),
+                        SurfaceRules.sequence(
+                                getRuleSource(0, false, CaveSurface.FLOOR, Blocks.SNOW_BLOCK),
+                                getRuleSource(1, true, CaveSurface.FLOOR, Blocks.DIRT),
+                                getRuleSource(0, false, CaveSurface.CEILING, Blocks.DIRT)
+                        )
+                ),
+                // ================== 4. 其余群系（无尽/丛林等） ==================
+                getRuleSource(0, false, CaveSurface.FLOOR, Blocks.GRASS_BLOCK),
+                getRuleSource(1, true, CaveSurface.FLOOR, Blocks.DIRT),
+                getRuleSource(0, false, CaveSurface.CEILING, Blocks.DIRT)
         );
 
         // 4. 注册 NoiseGeneratorSettings（噪声生成设置）
@@ -209,5 +214,29 @@ public class ModDimensions {
                 false,//启用大型矿脉 作用：false 表示关闭（如原版 1.18+ 的大型铜矿脉、铁矿脉）。我们的矿物由自己定义的 PlacedFeature 控制。
                 false // 作用：false 表示使用新的随机数生成器，地形分布更现代。
         ));
+    }
+
+    /**
+     * 快速生成一个地表方块替换规则（SurfaceRule）。
+     * <p>
+     * 作用：如果当前方块满足指定的深度和位置（地表/底部）条件，则将其替换为指定的方块。
+     *
+     * @param depth       深度偏移量。0 代表最表层；正数表示往下偏移（如 1 代表表层下方第 1 格）；负数表示往上。
+     * @param flag        是否启用表面噪声深度干扰（addSurfaceDepth）。
+     *                    - true：层厚度会根据噪声产生起伏，看起来更自然（适合泥土、石头等）。
+     *                    - false：层厚度绝对平整，严格遵循深度限制（适合草方块、沙子等表层方块）。
+     * @param caveSurface 目标表面类型：
+     *                    - CaveSurface.FLOOR：岛屿的地面/表层。
+     *                    - CaveSurface.CEILING：岛屿的底部/天花板。
+     * @param block       要替换成的目标方块（如草方块、沙子、泥土等）。
+     * @return 组合好的 SurfaceRules.RuleSource 规则。
+     */
+    private static RuleSource getRuleSource(int depth, boolean flag, CaveSurface caveSurface, Block block) {
+        return SurfaceRules.ifTrue(
+                // 1. 检查深度和表面条件
+                SurfaceRules.stoneDepthCheck(depth, flag, caveSurface),
+                // 2. 如果满足条件，则替换为指定的方块状态
+                SurfaceRules.state(block.defaultBlockState())
+        );
     }
 }

@@ -2,21 +2,29 @@ package com.yuo.endless.event;
 
 import com.yuo.endless.Endless;
 import com.yuo.endless.world.ModDimensions;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.living.LivingExperienceDropEvent;
+import net.minecraftforge.event.entity.player.PlayerSleepInBedEvent;
+import net.minecraftforge.event.entity.player.PlayerWakeUpEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -30,10 +38,63 @@ public class DimensionEvent {
     private static final UUID ARMOR_MODIFIER_UUID  = UUID.fromString("c3d4e5f6-a7b8-9012-3456-789abcdef012");
 
     @SubscribeEvent
+    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
+        // 只在服务端且 Tick 结束时执行
+        if (event.phase == TickEvent.Phase.END && event.player instanceof ServerPlayer player) {
+
+            if (player.level().dimension() == ModDimensions.ENDLESS_LEVEL) {
+
+                // 判断坐标低于 -64，并且处于掉落状态（Y轴速度为负）
+                if (player.getY() < -64 && player.getDeltaMovement().y < 0) {
+
+                    player.teleportTo(player.getX(), 256, player.getZ());
+
+                    // 重置玩家的移动速度和坠落距离，防止受到摔落伤害
+                    player.setDeltaMovement(0, 0, 0);
+                    player.fallDistance = 0;
+                    player.hasImpulse = true; // 强制同步位置给客户端
+
+                    player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0F, 1.0F);
+                    player.displayClientMessage(Component.translatable("message.endless.void_protection"), true);
+                }
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerWakeUp(PlayerWakeUpEvent event) {
+        if (event.getEntity().level() instanceof ServerLevel serverLevel && serverLevel.dimension() == ModDimensions.ENDLESS_LEVEL) {
+
+            // 2. 如果玩家是正常睡醒的（而不是被打断），则推进时间
+            if (!event.wakeImmediately()) {
+                // 将时间设置为白天（例如 1000 ticks）
+                serverLevel.setDayTime(1000);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerSleepInBed(PlayerSleepInBedEvent event) {
+        Level level = event.getEntity().level();
+
+        if (level.dimension() != ModDimensions.ENDLESS_LEVEL) return;
+
+        // 获取床周围 8x5x8 的怪物（可以把你自定义的怪物类也加进去）
+        AABB area = new AABB(event.getPos()).inflate(8.0D, 5.0D, 8.0D);
+        List<Monster> monsters = level.getEntitiesOfClass(Monster.class, area);
+
+        // 如果附近有怪物，强制阻止睡觉
+        if (!monsters.isEmpty()) {
+            event.setResult(Player.BedSleepingProblem.NOT_SAFE);
+        }
+    }
+
+    @SubscribeEvent
     public static void onEntityJoinLevel(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide() || event.getLevel().dimension() != ModDimensions.ENDLESS_LEVEL) {
             return;
         }
+        if (event.getEntity() instanceof Player) return;
 
         if (event.getEntity() instanceof LivingEntity living) {
             // 判断倍率：动物 5 倍（加成 4.0），其他生物 10 倍（加成 9.0）
@@ -77,7 +138,8 @@ public class DimensionEvent {
      */
     @SubscribeEvent
     public static void onLivingExperienceDrop(LivingExperienceDropEvent event) {
-        if (event.getEntity().level().isClientSide() || event.getEntity().level().dimension() != ModDimensions.ENDLESS_LEVEL) {
+        Level level = event.getEntity().level();
+        if (level.isClientSide() || level.dimension() != ModDimensions.ENDLESS_LEVEL) {
             return;
         }
 
@@ -87,68 +149,5 @@ public class DimensionEvent {
         int originalXp = event.getDroppedExperience();
         // 直接修改事件中掉落的经验值
         event.setDroppedExperience((int) (originalXp * multiplier));
-    }
-
-    /**
-     * 放大掉落物数量
-     */
-    @SubscribeEvent
-    public static void onLivingDrops(LivingDropsEvent event) {
-        if (event.getEntity().level().isClientSide() || event.getEntity().level().dimension() != ModDimensions.ENDLESS_LEVEL) {
-            return;
-        }
-
-        double multiplier = (event.getEntity() instanceof Animal) ? 5.0D : 10.0D;
-
-        // 用来存放因超出单组堆叠上限而分裂出来的新掉落物
-        List<ItemEntity> newDrops = new ArrayList<>();
-
-        // 遍历原有的所有掉落物实体
-        for (ItemEntity drop : event.getDrops()) {
-            ItemStack stack = drop.getItem();
-            if (stack.isEmpty() || !stack.isStackable()) {
-                // 如果是不可堆叠的物品（比如附魔书、无尽剑），保持原样，防止出现 10 把无尽剑
-                continue;
-            }
-
-            int totalCount = stack.getCount() * (int) multiplier;
-            int maxStack = stack.getMaxStackSize();
-
-            if (totalCount <= maxStack) {
-                // 如果翻倍后没超过最大堆叠数（如原本掉 2 个苹果，翻 10 倍是 20 个），直接修改数量
-                stack.setCount(totalCount);
-            } else {
-                // 如果超过了最大堆叠数（如原本掉 8 个骨头，翻 10 倍是 80 个）
-                // 先把当前掉落物塞满
-                stack.setCount(maxStack);
-                int remaining = totalCount - maxStack;
-
-                // 剩下的数量分裂成新的掉落物实体
-                while (remaining > 0) {
-                    int count = Math.min(maxStack, remaining);
-                    ItemStack newStack = stack.copy();
-                    newStack.setCount(count);
-
-                    ItemEntity newDrop = new ItemEntity(
-                            event.getEntity().level(),
-                            drop.getX(), drop.getY(), drop.getZ(),
-                            newStack
-                    );
-
-                    // 给新分裂的掉落物加一点随机弹跳速度，防止它们全部重叠在一个点卡顿
-                    newDrop.setDeltaMovement(
-                            (event.getEntity().getRandom().nextDouble() - 0.5) * 0.2,
-                            event.getEntity().getRandom().nextDouble() * 0.2 + 0.1,
-                            (event.getEntity().getRandom().nextDouble() - 0.5) * 0.2
-                    );
-
-                    newDrops.add(newDrop);
-                    remaining -= count;
-                }
-            }
-        }
-
-        // 将新生成的掉落物实体加入事件返回列表中
-        event.getDrops().addAll(newDrops);
     }
 }
