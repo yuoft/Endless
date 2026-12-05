@@ -22,10 +22,10 @@ public class EndlessTiers {
     public static Tier SKULL_FIRE = TierSortingRegistry.registerTier(new ForgeTier(3, 1561, 10, 10, 10, BlockTags.NEEDS_DIAMOND_TOOL,
             () -> Ingredient.of(EndlessBlocks.crystalMatrixBlock.get())), EndlessUtils.fa( "skull_fire"),
             List.of(Tiers.IRON), List.of(Tiers.NETHERITE));
-    public static Tier CRYSTAL = TierSortingRegistry.registerTier(new ForgeTier(5, 2401, 120, 48, 17, NEEDS_CRYSTAL_TOOL,
+    public static Tier CRYSTAL = TierSortingRegistry.registerTier(new ForgeTier(5, 2401, 6666, 48, 17, NEEDS_CRYSTAL_TOOL,
                     () -> Ingredient.of(EndlessItems.crystalMatrixIngot.get())), EndlessUtils.fa("crystal"),
             List.of(Tiers.NETHERITE), List.of());
-    public static Tier NEUTRON = TierSortingRegistry.registerTier(new ForgeTier(6, 3152, 300, 97, 21, NEEDS_NEUTRON_TOOL,
+    public static Tier NEUTRON = TierSortingRegistry.registerTier(new ForgeTier(6, 3152, 66666, 97, 21, NEEDS_NEUTRON_TOOL,
                     () -> Ingredient.of(EndlessItems.neutroniumIngot.get())), EndlessUtils.fa("neutron"),
             List.of(CRYSTAL), List.of());
 

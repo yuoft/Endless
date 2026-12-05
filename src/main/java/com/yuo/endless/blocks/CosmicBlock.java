@@ -11,7 +11,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class CosmicBlock extends Block implements EntityBlock {
     public CosmicBlock() {
-        super(Properties.of().mapColor(MapColor.METAL).strength(9999, 99999).requiresCorrectToolForDrops());
+        super(Properties.of().mapColor(MapColor.METAL).strength(9999999, 99999999).requiresCorrectToolForDrops());
     }
 
     @Nullable

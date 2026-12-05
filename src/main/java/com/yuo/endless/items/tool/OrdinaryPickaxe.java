@@ -43,7 +43,8 @@ public class OrdinaryPickaxe extends PickaxeItem {
     @Override
     public float getDestroySpeed(ItemStack stack, BlockState state) {
         int blockTool = getBlockTool(state);
-        return blockTool == 0 ? 150000 : blockTool == 1 ? 1000000 : super.getDestroySpeed(stack, state);
+//        return blockTool == 0 ? 90000 : blockTool == 1 ? 100000 : super.getDestroySpeed(stack, state);
+        return super.getDestroySpeed(stack, state);
     }
 
     /**

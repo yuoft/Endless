@@ -6,6 +6,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 
 import java.util.UUID;
 
+/** 装备属性修饰器*/
 public class Modifiers {
     private static final UUID[] UUID_HEALTH = new UUID[]{
             UUID.fromString("624f740b-6658-4b1a-9ea8-59bce100fe92"),
