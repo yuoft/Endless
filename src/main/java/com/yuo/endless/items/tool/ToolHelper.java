@@ -107,18 +107,17 @@ public class ToolHelper {
         BlockPos pos = new BlockPos(x, y, z);
         BlockState state = world.getBlockState(pos);
         Block goalBlock = state.getBlock();
-        //排除空气方块和不能用镐挖掘方块 挖掘等级不够
-        if (state.isAir() || !tool.isCorrectToolForDrops(state)){
+        //排除空气方块
+        boolean isToolBlock = tool.isCorrectToolForDrops(state); //工具是否正确，等级是否够
+        if (state.isAir()){
             return;
         }
         if (tool.getItem() == EndlessItems.infinityPickaxe.get()){
-            //无法采集或在黑名单，就跳过此方块
-            if (ModConfig.pickaxeBlocks.contains(goalBlock)) return;
-            //是否破坏-1硬度方块
-            if (!ModConfig.SERVER.isBreakBedrock.get()) return;
+            //无法采集或在黑名单 是否破坏-1硬度方块
+            if (!isToolBlock || ModConfig.pickaxeBlocks.contains(goalBlock) || !ModConfig.SERVER.isBreakBedrock.get()) return;
         }
         if (tool.getItem() == EndlessItems.infinityShovel.get()){
-            if (ModConfig.shovelBlocks.contains(goalBlock)) return;
+            if (!isToolBlock || ModConfig.shovelBlocks.contains(goalBlock)) return;
         }
         if (tool.getItem() == EndlessItems.infinityAxe.get()){
             if (ModConfig.SERVER.isAxeChangeGrassBlock.get() && goalBlock instanceof GrassBlock)
@@ -128,7 +127,7 @@ public class ToolHelper {
                 world.destroyBlock(pos, false);
                 return;
             }
-            if (ModConfig.axeBlocks.contains(goalBlock)) return;
+            if (!isToolBlock || ModConfig.axeBlocks.contains(goalBlock)) return;
         }
 
         //添加到map中，进行掉落收集

@@ -44,8 +44,8 @@ public class InfinityHoe extends HoeItem {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player playerIn, InteractionHand hand) {
         ItemStack heldItem = playerIn.getItemInHand(hand);
-        if (!level.isClientSide){
-            playerIn.swing(InteractionHand.MAIN_HAND);
+        if (!level.isClientSide && playerIn.isCrouching()){
+            playerIn.swing(hand);
             BlockPos blockPos = playerIn.getOnPos();
             int rang = 7;
             int height = 2;
@@ -87,6 +87,7 @@ public class InfinityHoe extends HoeItem {
             }
             ToolHelper.spawnMatterCluster(playerIn, level, map);
             playerIn.getCooldowns().addCooldown(heldItem.getItem(), 20); //冷却
+            return InteractionResultHolder.success(heldItem);
         }
         return InteractionResultHolder.pass(heldItem);
     }
@@ -94,17 +95,17 @@ public class InfinityHoe extends HoeItem {
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Level world = context.getLevel();
+        Player player = context.getPlayer();
+        if (player!= null && player.isCrouching()) return InteractionResult.PASS; //逻辑分离
         BlockPos blockpos = context.getClickedPos();
         Block block1 = world.getBlockState(blockpos).getBlock();
         BlockState toolModifiedState = world.getBlockState(blockpos).getToolModifiedState(context, ToolActions.HOE_TILL, false);
-        Pair<Predicate<UseOnContext>, Consumer<UseOnContext>> pair = toolModifiedState == null ? null : Pair.of((ctx) -> {
-            return true;
-        }, changeIntoState(toolModifiedState));
+        Pair<Predicate<UseOnContext>, Consumer<UseOnContext>> pair = toolModifiedState == null ? null : Pair.of((ctx) -> true, changeIntoState(toolModifiedState));
         if (pair == null) return InteractionResult.FAIL;
         if (context.getClickedFace() != Direction.DOWN && world.getBlockState(blockpos.above()).isAir() &&(block1 instanceof GrassBlock
                 || block1.equals(Blocks.DIRT) || block1.equals(Blocks.COARSE_DIRT))) { //对着草方块或泥土使用锄头功能
             BlockState blockstate = Blocks.FARMLAND.defaultBlockState().setValue(FarmBlock.MOISTURE, 7); //湿润状态的耕地
-            Player player = context.getPlayer();
+
             world.playSound(player, blockpos, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0F, 1.0F);
             if (!world.isClientSide && player != null) {
                 int rang = 5;
