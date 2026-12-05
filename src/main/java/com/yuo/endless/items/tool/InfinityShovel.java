@@ -34,7 +34,7 @@ public class InfinityShovel extends ShovelItem {
     @Override
     public float getDestroySpeed(ItemStack stack, BlockState state) {
         if (stack.getOrCreateTag().getBoolean("destroyer")) {
-            return 5.0F;
+            return this.getTier().getSpeed() * 0.1f;
         }
         if (stack.isCorrectToolForDrops(state)){
             return this.getTier().getSpeed();

@@ -33,12 +33,12 @@ public class InfinityPickaxe extends PickaxeItem {
     @Override
     public float getDestroySpeed(ItemStack stack, BlockState state) {
         if (stack.getOrCreateTag().getBoolean("hammer")) {
-            return 6.0F;
+            return this.getTier().getSpeed() * 0.1f;
         }
         if (stack.isCorrectToolForDrops(state)){
             return this.getTier().getSpeed(); //对镐类挖掘方块有极高速度加成
         }
-        return Math.max(super.getDestroySpeed(stack, state), 9.0f);
+        return Math.max(super.getDestroySpeed(stack, state), 6.0f);
     }
 
     @Override
