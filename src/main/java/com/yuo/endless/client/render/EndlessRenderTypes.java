@@ -21,11 +21,19 @@ public class EndlessRenderTypes extends RenderType {
     };
 
     public static RenderType COSMIC_RENDER_TYPE = create("endless:cosmic",
-            DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS, 2097152, true, false,
+            DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS, 2048, true, false,
             CompositeState.builder().setShaderState(new ShaderStateShard(AvaritiaShaders::getCosmicShader))
                     .setDepthTestState(EQUAL_DEPTH_TEST).setLightmapState(LIGHTMAP).setTransparencyState(TRANSLUCENT_TRANSPARENCY)
                     .setTextureState(BLOCK_SHEET_MIPPED).createCompositeState(true)
     );
+
+    public static RenderType COSMIC_ENTITY_RENDER_TYPE = create("endless:cosmic_entity",
+            DefaultVertexFormat.NEW_ENTITY, Mode.QUADS, 10240,
+            CompositeState.builder()
+                    .setShaderState(new ShaderStateShard(() -> AvaritiaShaders.cosmicShader))
+                    .setLightmapState(LIGHTMAP).setWriteMaskState(COLOR_WRITE).setTextureState(BLOCK_SHEET_MIPPED)
+                    .setCullState(CULL).setTransparencyState(ADDITIVE_TRANSPARENCY) // 加法混合
+                    .createCompositeState(true));
 
     public static final RenderType COSMIC_BLOCK_RENDER_TYPE = create("endless:cosmic_block",
             DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS, 2097152, true, false,
@@ -50,19 +58,28 @@ public class EndlessRenderTypes extends RenderType {
 
     public static RenderType mask2(ResourceLocation tex) {
         return create("",
-                DefaultVertexFormat.NEW_ENTITY, Mode.QUADS, 0,
+                DefaultVertexFormat.NEW_ENTITY, Mode.QUADS, 256,
                 CompositeState.builder().setShaderState(new ShaderStateShard(() -> AvaritiaShaders.cosmicShader))
                         .setTextureState(new TextureStateShard(tex, false, false))
                         .setTransparencyState(TRANSLUCENT_TRANSPARENCY).setLightmapState(LIGHTMAP).setWriteMaskState(COLOR_WRITE)
                         .setCullState(NO_CULL).createCompositeState(true));
     }
 
+    public static RenderType mask3(ResourceLocation tex) {
+        return create("",
+                DefaultVertexFormat.NEW_ENTITY, Mode.QUADS, 10240,
+                CompositeState.builder().setShaderState(new ShaderStateShard(() -> AvaritiaShaders.cosmicShader))
+                        .setTextureState(new TextureStateShard(tex, false, false))
+                        .setLightmapState(LIGHTMAP).setWriteMaskState(COLOR_WRITE).setCullState(CULL)
+                        .setTransparencyState(ADDITIVE_TRANSPARENCY) // 加法混合
+                        .createCompositeState(true));
+    }
+
     public static RenderType getEyeMask(ResourceLocation tex) {
-        return create("", DefaultVertexFormat.NEW_ENTITY, Mode.QUADS, 0,
+        return create("", DefaultVertexFormat.NEW_ENTITY, Mode.QUADS, 256,
                 CompositeState.builder().setShaderState(POSITION_COLOR_TEX_SHADER)
                         .setTextureState(new TextureStateShard(tex, false, false)).setCullState(NO_CULL)
                         .setTransparencyState(TRANSLUCENT_TRANSPARENCY).setDepthTestState(LEQUAL_DEPTH_TEST)  // 深度测试：小于等于
-//                            .setWriteMaskState(new WriteMaskStateShard(false, true)) // 不写入深度
                         .setLayeringState(VIEW_OFFSET_Z_LAYERING).createCompositeState(true));
     }
 

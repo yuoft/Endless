@@ -6,6 +6,7 @@ import com.github.tartaricacid.touhoulittlemaid.client.resource.CustomPackLoader
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import com.yuo.endless.EndlessUtils;
 import com.yuo.endless.client.AvaritiaShaders;
@@ -52,19 +53,20 @@ public class MaidLayer extends RenderLayer<Mob, BedrockModel<Mob>> {
             EntityMaid maidEntity = maid.asStrictMaid();
             if (maidEntity == null) return;
 
-            // 渲染身体星空效果
-            poseStack.pushPose();
-            poseStack.scale(1.0f, 1.0f, 1.0f);
-            poseStack.translate(0,0.50f,-0.25f);
-            CustomPackLoader.MAID_MODELS.getModel(maidEntity.getModelId()).ifPresent((model) -> {
-                this.maidModel = model;
-            });
-            if (this.maidModel != null && EventHandler.isAllInfinite(maidEntity)) {
-                this.getParentModel().renderToBuffer(poseStack, InfinityArmorModel.material(InfinityArmorModel.MASK_INV).buffer(buffer, EndlessRenderTypes::mask2), packedLight, 1, 0.84f, 1.0f, 0.95f, 0.8f);
-//                this.maidModel.renderToBuffer(poseStack, InfinityArmorModel.material(InfinityArmorModel.MASK_INV).buffer(buffer, InfinityArmorModel::mask2), packedLight, 1, 0.84f, 1.0f, 0.95f, 0.8f);
-                renderWing(poseStack, buffer, maidEntity, cachedWingModel, packedLight);
+            if (EventHandler.isAllInfinite(maidEntity)){
+                // 渲染身体星空效果
+                poseStack.pushPose();
+                CustomPackLoader.MAID_MODELS.getModel(maidEntity.getModelId()).ifPresent((model) -> {
+                    this.maidModel = model;
+                });
+                if (this.maidModel != null) {
+                    poseStack.translate(0,0.50f,-0.25f);
+                    VertexConsumer consumer = InfinityArmorModel.material(InfinityArmorModel.MASK_INV).buffer(buffer, EndlessRenderTypes::mask3);
+                    this.getParentModel().renderToBuffer(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY, 1, 1.0f, 1, 0.6f);
+                    renderWing(poseStack, buffer, maidEntity, cachedWingModel, packedLight);
+                }
+                poseStack.popPose();
             }
-            poseStack.popPose();
         }
     }
 
@@ -106,7 +108,6 @@ public class MaidLayer extends RenderLayer<Mob, BedrockModel<Mob>> {
         float pitch = -(float) (entity.getXRot() * 2.0f * Math.PI / 360.0);
         float scale = AvaritiaShaders.inventoryRender ? 100.0F : 1.0F;
 
-        // UV + uniform 统一由 AvaritiaShaders 维护（含重载/切换 shader 后的重新上传）
-        AvaritiaShaders.applyCosmicUniforms(yaw, pitch, scale,  ModConfig.SERVER.isOldCosmicRender.get() ? 2.0F : 4.0F);
+        AvaritiaShaders.applyCosmicUniforms(yaw, pitch, scale,  ModConfig.SERVER.isOldCosmicRender.get() ? 1.0F : 4.0F);
     }
 }

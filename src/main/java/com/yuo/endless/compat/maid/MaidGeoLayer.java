@@ -8,14 +8,22 @@ import com.github.tartaricacid.touhoulittlemaid.geckolib3.geo.GeoLayerRenderer;
 import com.github.tartaricacid.touhoulittlemaid.geckolib3.geo.IGeoEntity;
 import com.github.tartaricacid.touhoulittlemaid.geckolib3.geo.IGeoEntityRenderer;
 import com.github.tartaricacid.touhoulittlemaid.geckolib3.geo.animated.AnimatedGeoModel;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat.Mode;
+import com.yuo.endless.client.AvaritiaShaders;
 import com.yuo.endless.client.model.InfinityArmorModel;
 import com.yuo.endless.client.render.EndlessRenderTypes;
 import com.yuo.endless.event.EventHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderType.CompositeState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.entity.Mob;
+
+import static net.minecraft.client.renderer.RenderStateShard.*;
 
 public class MaidGeoLayer<T extends Mob, R extends IGeoEntityRenderer<T>> extends GeoLayerRenderer<T, R> {
     private final InfinityArmorModel cachedWingModel;
@@ -35,10 +43,7 @@ public class MaidGeoLayer<T extends Mob, R extends IGeoEntityRenderer<T>> extend
 
     @Override
     public void render(PoseStack poseStack, MultiBufferSource buffer, int packedLight, T entity, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
-
-        if (mc.level == null) {
-            return;
-        }
+        if (mc.level == null) return;
 
         MaidLayer.updateShaderParams(entity);
 
@@ -49,24 +54,30 @@ public class MaidGeoLayer<T extends Mob, R extends IGeoEntityRenderer<T>> extend
 
             IGeoEntity geoEntity = this.getGeoEntity(entity);
             if (geoEntity instanceof GeckoMaidEntity<?> geckoMaid){
-                AnimatedGeoModel currentModel = geckoMaid.getCurrentModel();
                 if (this.geoEntityRenderer instanceof GeckoEntityMaidRenderer){
                     GeckoEntityMaidRenderer<T> renderer = (GeckoEntityMaidRenderer<T>)this.geoEntityRenderer;
+                    AnimatedGeoModel currentModel = renderer.getAnimatableEntity(entity).getCurrentModel();
 
-                    AnimatedGeoModel currentModel1 = renderer.getAnimatableEntity(entity).getCurrentModel();
-                    VertexConsumer consumer = InfinityArmorModel.material(InfinityArmorModel.MASK_INV).buffer(buffer, EndlessRenderTypes::mask2);
+                    if (currentModel != null && EventHandler.isAllInfinite(maidEntity)){
+                        poseStack.pushPose();
 
-                    // 渲染身体星空效果
-                    poseStack.pushPose();
-                    poseStack.scale(1.01f, 1.01f, 1.01f);
-                    poseStack.translate(0,1.2f,0.3f);
+                        RenderType COSMIC_ENTITY_RENDER_TYPE = EndlessRenderTypes.create("endless:cosmic_entity",
+                                DefaultVertexFormat.NEW_ENTITY, Mode.QUADS, 10240,
+                                CompositeState.builder().setShaderState(new ShaderStateShard(() -> AvaritiaShaders.cosmicShader))
+                                        .setLightmapState(LIGHTMAP).setTransparencyState(TRANSLUCENT_TRANSPARENCY).setWriteMaskState(COLOR_WRITE)
 
-                    if (currentModel1 != null && EventHandler.isAllInfinite(maidEntity)){
-                        renderer.render(currentModel1, entity, partialTick, EndlessRenderTypes.COSMIC_RENDER_TYPE, poseStack, buffer, consumer, packedLight, 1, 0.84f, 1.0f, 0.95f, 0.8f);
+                                        .setTextureState(BLOCK_SHEET_MIPPED).createCompositeState(true));
+                        VertexConsumer cosmicConsumer = InfinityArmorModel.material(InfinityArmorModel.MASK).buffer(buffer, EndlessRenderTypes::mask2);
+
+                        renderer.render(currentModel, entity, partialTick, EndlessRenderTypes.COSMIC_ENTITY_RENDER_TYPE,
+                                poseStack, buffer, cosmicConsumer, packedLight, OverlayTexture.NO_OVERLAY,
+                                0.84f, 1.0f, 0.95f, 0.15f);
+                        poseStack.translate(0, 1.2f, 0.3f);
                         MaidLayer.renderWing(poseStack, buffer, maidEntity, cachedWingModel, packedLight);
+
+                        poseStack.popPose();
                     }
                 }
-                poseStack.popPose();
             }
         }
     }
