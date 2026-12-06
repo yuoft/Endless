@@ -174,7 +174,7 @@ public class InfinityArrowEntity extends AbstractArrow {
         if (living.level().isClientSide) return;
 
         if (living instanceof Player player){
-            if (EventHandler.isInfinite(player)){
+            if (EventHandler.isAllInfinite(player)){
                 this.discard();
                 return;
             }

@@ -66,7 +66,7 @@ public class MaidEvents {
     @SubscribeEvent
     public void onAttack(MaidAttackEvent event){
         EntityMaid maid = event.getMaid();
-        if (EventHandler.isInfinite(maid) && !InfinityDamageTypes.isInfinity(event.getSource())) {
+        if (EventHandler.isAllInfinite(maid) && !InfinityDamageTypes.isInfinity(event.getSource())) {
             event.setCanceled(true);
         }
         String key = maid.getStringUUID() + ":" + maid.level().isClientSide;
@@ -86,7 +86,7 @@ public class MaidEvents {
     @SubscribeEvent
     public void onHurt(MaidHurtEvent event){
         EntityMaid maid = event.getMaid();
-        if (EventHandler.isInfinite(maid) && !InfinityDamageTypes.isInfinity(event.getSource())) {
+        if (EventHandler.isAllInfinite(maid) && !InfinityDamageTypes.isInfinity(event.getSource())) {
             event.setCanceled(true);
         }
     }
@@ -94,7 +94,7 @@ public class MaidEvents {
     @SubscribeEvent
     public void onDamage(MaidDamageEvent event){
         EntityMaid maid = event.getMaid();
-        if (EventHandler.isInfinite(maid) && !InfinityDamageTypes.isInfinity(event.getSource())) {
+        if (EventHandler.isAllInfinite(maid) && !InfinityDamageTypes.isInfinity(event.getSource())) {
             event.setAmount(0.0f);
             event.setCanceled(true);
         }

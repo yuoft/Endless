@@ -33,13 +33,13 @@ public class InfinityShovel extends ShovelItem {
 
     @Override
     public float getDestroySpeed(ItemStack stack, BlockState state) {
-        if (stack.getOrCreateTag().getBoolean("destroyer")) {
-            return this.getTier().getSpeed() * 0.1f;
-        }
         if (stack.isCorrectToolForDrops(state)){
+            if (isDestroyer(stack)) {
+                return this.getTier().getSpeed() * 0.01f;
+            }
             return this.getTier().getSpeed();
         }
-        return Math.max(super.getDestroySpeed(stack, state), 6.0f);
+        return Math.max(super.getDestroySpeed(stack, state), 9.0f);
     }
 
     @Override
@@ -56,7 +56,7 @@ public class InfinityShovel extends ShovelItem {
 
     @Override
     public boolean onBlockStartBreak(ItemStack itemstack, BlockPos pos, Player player) {
-        if (itemstack.getOrCreateTag().getBoolean("destroyer")){
+        if (isDestroyer(itemstack)){
             Level world = player.level();
             if (!world.isClientSide){
                 BlockState state = world.getBlockState(pos);
@@ -70,7 +70,7 @@ public class InfinityShovel extends ShovelItem {
 
     @Override
     public InteractionResult useOn(UseOnContext context) {
-        if (context.getItemInHand().hasTag() && context.getItemInHand().getOrCreateTag().getBoolean("destroyer"))
+        if (isDestroyer(context.getItemInHand()))
             return InteractionResult.PASS; //正常形态才可以使用
         Level world = context.getLevel();
         BlockPos blockpos = context.getClickedPos();
@@ -115,6 +115,11 @@ public class InfinityShovel extends ShovelItem {
                 return InteractionResult.PASS;
             }
         }
+    }
+
+    /** 无尽铲是否是2形态*/
+    public static boolean isDestroyer(ItemStack shovel){
+        return shovel.getOrCreateTag().getBoolean("destroyer");
     }
 
     @Override

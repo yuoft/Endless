@@ -1,7 +1,6 @@
 package com.yuo.endless.blocks.Fluid;
 
 import com.yuo.endless.event.EventHandler;
-import com.yuo.endless.items.EndlessItems;
 import com.yuo.endless.items.tool.InfinityDamageTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -11,7 +10,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Entity.RemovalReason;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -46,14 +44,10 @@ public class InfinityFluidBlock extends LiquidBlock {
                 if (fluidState.isSource()) fluid_level = 10;
                 else fluid_level = level.getFluidState(pos).getValue(FlowingFluid.LEVEL);
                 if (living instanceof Player player) {
-                    Boolean hasChest = player.getItemBySlot(EquipmentSlot.CHEST).getItem() == EndlessItems.infinityChest.get();
-                    Boolean hasLeg = player.getItemBySlot(EquipmentSlot.LEGS).getItem() == EndlessItems.infinityLegs.get();
-                    Boolean hasHead = player.getItemBySlot(EquipmentSlot.HEAD).getItem() == EndlessItems.infinityHead.get();
-                    Boolean hasFeet = player.getItemBySlot(EquipmentSlot.FEET).getItem() == EndlessItems.infinityFeet.get();
-                    if (hasChest || hasFeet || hasHead || hasLeg) { //有无尽装备时，debuff减半
+                    if (EventHandler.isOnlyInfinity(player)) { //有无尽装备时，debuff减半
                         living.hurt(InfinityDamageTypes.infinity(player), 1.0f);
                         fluid_level = Math.max(0, (int) Math.ceil(fluid_level / 2d));
-                    } else if (EventHandler.isInfinite(player)) { //全套无尽buff无影响player
+                    } else if (EventHandler.isAllInfinite(player)) { //全套无尽buff无影响player
                         return;
                     }else living.hurt(InfinityDamageTypes.infinity(living), 2.0f);
                 } else living.hurt(InfinityDamageTypes.infinity(living), 2.0f);

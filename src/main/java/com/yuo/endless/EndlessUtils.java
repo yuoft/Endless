@@ -119,8 +119,8 @@ public class EndlessUtils {
             target.hurt(attacker.damageSources().generic(), 10);
         } else {
             if (target instanceof Player player){
-                if (EventHandler.isInfinite(player)){ //被攻击玩家有全套无尽 减免至10点
-                    if (EventHandler.isInfinityItem(player)) //玩家在持有无尽剑或弓时 减免至4点
+                if (EventHandler.isAllInfinite(player)){ //被攻击玩家有全套无尽 减免至10点
+                    if (EventHandler.isInfinityItemWeapon(player)) //玩家在持有无尽剑或弓时 减免至4点
                         target.hurt(InfinityDamageTypes.infinity(attacker), ModConfig.SERVER.infinityBearDamage.get());
                     else target.hurt(InfinityDamageTypes.infinity(attacker), ModConfig.SERVER.infinityArmorBearDamage.get());
                 } else target.hurt(InfinityDamageTypes.infinity(attacker),  Float.MAX_VALUE);

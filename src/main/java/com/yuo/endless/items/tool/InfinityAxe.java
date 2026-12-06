@@ -44,7 +44,7 @@ public class InfinityAxe extends AxeItem {
             BlockState state = world.getBlockState(pos);
             //垂直方向的树木
             if (state.is(BlockTags.LOGS) && state.getValue(RotatedPillarBlock.AXIS) == Direction.Axis.Y){
-                handler.aoeBlocks(world, pos, player, ModConfig.SERVER.axeChainDistance.get(), itemstack);
+                handler.aoeBlocks(world, pos, player, ModConfig.SERVER.axeChainCount.get(), itemstack);
                 return true;
             }
         }
@@ -56,7 +56,7 @@ public class InfinityAxe extends AxeItem {
         if (stack.isCorrectToolForDrops(state)){
             return this.getTier().getSpeed();
         }
-        return Math.max(super.getDestroySpeed(stack, state), 6.0f);
+        return Math.max(super.getDestroySpeed(stack, state), 9.0f);
     }
 
     @Override

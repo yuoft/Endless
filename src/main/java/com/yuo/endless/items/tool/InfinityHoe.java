@@ -37,7 +37,7 @@ public class InfinityHoe extends HoeItem {
         if (stack.isCorrectToolForDrops(state)){
             return this.getTier().getSpeed();
         }
-        return Math.max(super.getDestroySpeed(stack, state), 6.0f);
+        return Math.max(super.getDestroySpeed(stack, state), 9.0f);
     }
 
     //右键催熟周围作物并且收获成熟作物

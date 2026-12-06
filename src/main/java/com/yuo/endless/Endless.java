@@ -46,6 +46,6 @@ public class Endless {
         EndlessBiomeModifiers.BIOME_MODIFIER_SERIALIZERS.register(modEventBus);
         proxy.registerHandlers(modEventBus);
 
-        //修改无尽搞左键挖掘非挖掘方块逻辑，调整锤形态挖掘速度
+        //修改无尽搞左键挖掘非挖掘方块逻辑
     }
 }

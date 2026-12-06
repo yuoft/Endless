@@ -32,7 +32,7 @@ public class PlayerMixin {
 //        if (HealthGuard.isInternal()) return;
 
         // 4) 现在是真正要拦的情况：无限玩家被外部扣血
-        if (EventHandler.isInfinite(player)) {
+        if (EventHandler.isAllInfinite(player)) {
             ci.cancel();
         }
     }

@@ -174,7 +174,7 @@ public class InfinitySword extends SwordItem {
         }
         EndlessUtils.atkInfinity(target, attacker);
         if (target instanceof Player player){
-            if (EventHandler.isInfinite(player)){ //玩家穿戴全套无尽 则不执行死亡
+            if (EventHandler.isAllInfinite(player)){ //玩家穿戴全套无尽 则不执行死亡
                 return true;
             }
         }

@@ -40,28 +40,10 @@ public class InfinityBow extends BowItem {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level pLevel, List<Component> components, TooltipFlag pIsAdvanced) {
-        CompoundTag nbt = stack.getOrCreateTag();
-        boolean bow = nbt.getBoolean("InfinityBow");
+        boolean bow = isDestroy(stack);
         if (bow){
             components.add(Component.translatable("endless.text.itemInfo.infinity_bow"));
         }
-    }
-
-    //使用时间
-    @Override
-    public int getUseDuration(ItemStack stack) {
-        return 1200;
-    }
-
-    @Override
-    public int getEnchantmentValue(ItemStack stack) {
-        return 99;
-    }
-
-    //使用时动作
-    @Override
-    public UseAnim getUseAnimation(ItemStack pStack) {
-        return UseAnim.BOW;
     }
 
     @Override
@@ -82,8 +64,7 @@ public class InfinityBow extends BowItem {
 
     @Override
     public void onUseTick(Level world, LivingEntity living, ItemStack bow, int count) {
-        CompoundTag nbt = bow.getOrCreateTag();
-        boolean flag = nbt.getBoolean("InfinityBow");
+        boolean flag = isDestroy(bow);
         if (flag && living instanceof Player player && findArrow(living).getItem() == EndlessItems.infinityArrow.get()) {
             int useTime = getUseTime(count);
 
@@ -106,8 +87,7 @@ public class InfinityBow extends BowItem {
     @Override
     public void onStopUsing(ItemStack bow, LivingEntity entity, int count) {
         super.onStopUsing(bow, entity, count);
-        CompoundTag nbt = bow.getOrCreateTag();
-        boolean flag = nbt.getBoolean("InfinityBow");
+        boolean flag = isDestroy(bow);
         if (entity instanceof Player player){
             if (flag && player instanceof Player && findArrow(player).getItem() == EndlessItems.infinityArrow.get()) {
                 Level world = player.level();
@@ -118,37 +98,6 @@ public class InfinityBow extends BowItem {
         }
     }
 
-    public static void playChargeSound(Player player) {
-        stopChargeSound(player); // 先停掉旧的，避免重复
-        InfinityBowChargeSound sound = new InfinityBowChargeSound(player);
-        net.minecraft.client.Minecraft.getInstance().getSoundManager().play(sound);
-        CHARGE_SOUNDS.put(player.getUUID(), sound);
-    }
-
-    public static void stopChargeSound(Player player) {
-        InfinityBowChargeSound sound = CHARGE_SOUNDS.remove(player.getUUID());
-        if (sound != null) {
-            net.minecraft.client.Minecraft.getInstance().getSoundManager().stop(sound);
-        }
-    }
-
-    //使用时间
-    public int getUseTime(int count){
-        return getUseDuration(new ItemStack(this)) - count;
-    }
-
-    /**
-     * 根据使用时间获取粒子圆数量 max 4
-     * @param time 使用时间
-     * @return 数量
-     */
-    public static int getCircleNumFormBowUseTime(int time){
-        if (time >= 0 && time<= 50) return 1;
-        else if (time > 50 && time <= 100) return 2;
-        else if (time > 100 && time <= 150) return 3;
-        else return 4;
-    }
-
     @Override
     public void releaseUsing(ItemStack stack, Level level, LivingEntity living, int timeLeft) {
         if (living instanceof Player player) {
@@ -156,8 +105,7 @@ public class InfinityBow extends BowItem {
             float velocity = BowItem.getPowerForTime(max - timeLeft); //速度
             velocity = Math.max(velocity, 1.0f);
 
-            CompoundTag nbt = stack.getOrCreateTag();
-            boolean flag = nbt.getBoolean("InfinityBow");
+            boolean flag = isDestroy(stack);
             int useTime = getUseTime(timeLeft);
 
             ItemStack itemStack = findArrow(player);
@@ -199,6 +147,54 @@ public class InfinityBow extends BowItem {
         }
     }
 
+    public static void playChargeSound(Player player) {
+        stopChargeSound(player); // 先停掉旧的，避免重复
+        InfinityBowChargeSound sound = new InfinityBowChargeSound(player);
+        net.minecraft.client.Minecraft.getInstance().getSoundManager().play(sound);
+        CHARGE_SOUNDS.put(player.getUUID(), sound);
+    }
+
+    public static void stopChargeSound(Player player) {
+        InfinityBowChargeSound sound = CHARGE_SOUNDS.remove(player.getUUID());
+        if (sound != null) {
+            net.minecraft.client.Minecraft.getInstance().getSoundManager().stop(sound);
+        }
+    }
+
+    //使用时间
+    public int getUseTime(int count){
+        return getUseDuration(new ItemStack(this)) - count;
+    }
+
+    /**
+     * 根据使用时间获取粒子圆数量 max 4
+     * @param time 使用时间
+     * @return 数量
+     */
+    public static int getCircleNumFormBowUseTime(int time){
+        if (time >= 0 && time<= 50) return 1;
+        else if (time > 50 && time <= 100) return 2;
+        else if (time > 100 && time <= 150) return 3;
+        else return 4;
+    }
+
+    //使用时间
+    @Override
+    public int getUseDuration(ItemStack stack) {
+        return 1200;
+    }
+
+    @Override
+    public int getEnchantmentValue(ItemStack stack) {
+        return 99;
+    }
+
+    //使用时动作
+    @Override
+    public UseAnim getUseAnimation(ItemStack pStack) {
+        return UseAnim.BOW;
+    }
+
     /**
      * 寻找弹药
      *
@@ -231,6 +227,11 @@ public class InfinityBow extends BowItem {
         } else {
             return isAmmo.test(living.getItemInHand(InteractionHand.MAIN_HAND)) ? living.getItemInHand(InteractionHand.MAIN_HAND) : ItemStack.EMPTY;
         }
+    }
+
+    /** 无尽弓是否是毁灭形态*/
+    public static boolean isDestroy(ItemStack bow){
+        return bow.getOrCreateTag().getBoolean("destroy");
     }
 
     @Override

@@ -61,7 +61,7 @@ public class MaidGeoLayer<T extends Mob, R extends IGeoEntityRenderer<T>> extend
                     poseStack.scale(1.01f, 1.01f, 1.01f);
                     poseStack.translate(0,1.2f,0.3f);
 
-                    if (currentModel1 != null && EventHandler.isInfinite(maidEntity)){
+                    if (currentModel1 != null && EventHandler.isAllInfinite(maidEntity)){
                         renderer.render(currentModel1, entity, partialTick, EndlessRenderTypes.COSMIC_RENDER_TYPE, poseStack, buffer, consumer, packedLight, 1, 0.84f, 1.0f, 0.95f, 0.8f);
                         MaidLayer.renderWing(poseStack, buffer, maidEntity, cachedWingModel, packedLight);
                     }

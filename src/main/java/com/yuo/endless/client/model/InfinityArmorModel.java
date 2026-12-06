@@ -306,7 +306,7 @@ public class InfinityArmorModel extends HumanoidModel<Player> {
             if (shadowPass || (oculusActive && !deferPath)) {
                 return;
             }
-            if (EventHandler.isInfinite(l)) {
+            if (EventHandler.isAllInfinite(l)) {
                 AvaritiaShaders.applyCosmicUniforms(
                         (float) (l.getYRot() * 2.0F * Math.PI / 360.0F),
                         -(float) (l.getXRot() * 2.0F * Math.PI / 360.0F),

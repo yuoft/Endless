@@ -59,7 +59,7 @@ public class MaidLayer extends RenderLayer<Mob, BedrockModel<Mob>> {
             CustomPackLoader.MAID_MODELS.getModel(maidEntity.getModelId()).ifPresent((model) -> {
                 this.maidModel = model;
             });
-            if (this.maidModel != null && EventHandler.isInfinite(maidEntity)) {
+            if (this.maidModel != null && EventHandler.isAllInfinite(maidEntity)) {
                 this.getParentModel().renderToBuffer(poseStack, InfinityArmorModel.material(InfinityArmorModel.MASK_INV).buffer(buffer, EndlessRenderTypes::mask2), packedLight, 1, 0.84f, 1.0f, 0.95f, 0.8f);
 //                this.maidModel.renderToBuffer(poseStack, InfinityArmorModel.material(InfinityArmorModel.MASK_INV).buffer(buffer, InfinityArmorModel::mask2), packedLight, 1, 0.84f, 1.0f, 0.95f, 0.8f);
                 renderWing(poseStack, buffer, maidEntity, cachedWingModel, packedLight);

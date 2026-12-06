@@ -167,7 +167,7 @@ public class GapingVoidEntity extends Entity {
 
         //吸引非全套无尽玩家
         list.forEach(player -> {
-            if (!EventHandler.isInfinite(player)) {
+            if (!EventHandler.isAllInfinite(player)) {
                 setEntityMotionFromVector(player, position, getVoidScale(age) * 0.5 * 0.075);
             }
         });

@@ -29,7 +29,7 @@ public class InfinityTotemBauble implements IMaidBauble {
     @SubscribeEvent
     public void onDeath(MaidDeathEvent event){
         EntityMaid maid = event.getMaid();
-        if (EventHandler.isInfinite(maid) && !InfinityDamageTypes.isInfinity(event.getSource())) {
+        if (EventHandler.isAllInfinite(maid) && !InfinityDamageTypes.isInfinity(event.getSource())) {
             maid.setHealth(maid.getMaxHealth());
             event.setCanceled(true);
         }

@@ -69,7 +69,7 @@ public class InfinityArmor extends ArmorItem {
                 player.setAirSupply(300);
             }
             player.getFoodData().eat(20, 20f); //饱腹
-            if (stack.getOrCreateTag().getBoolean("flag"))
+            if (isEffectTag(stack))
                 player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 300, 0)); //夜视
         }
         if (item == EndlessItems.infinityChest.get() && !player.getItemBySlot(EquipmentSlot.CHEST).isEmpty()) {
@@ -123,29 +123,33 @@ public class InfinityArmor extends ArmorItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @org.jetbrains.annotations.Nullable Level level, List<Component> components, TooltipFlag pIsAdvanced) {
-        EquipmentSlot slot = this.getEquipmentSlot();
-        CompoundTag tag = stack.getOrCreateTag();
+    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> components, TooltipFlag pIsAdvanced) {
+        boolean effectTag = isEffectTag(stack);
         if (type == Type.HELMET) {
             components.add(Component.translatable("endless.text.itemInfo.infinity_helmet"));
-            if (stack.hasTag() && tag.getBoolean("flag"))
+            if (effectTag)
                 components.add(Component.translatable("endless.text.itemInfo.infinity_helmet1"));
         }
         if (type == Type.CHESTPLATE) {
             components.add(Component.translatable("endless.text.itemInfo.infinity_chestplate"));
-            if (stack.hasTag() && tag.getBoolean("flag"))
+            if (effectTag)
                 components.add(Component.keybind(ColorText.makeSANIC("+" + ModConfig.SERVER.infinityChestFly.get() + "00% FlySpeed")));
         }
         if (type == Type.LEGGINGS) {
             components.add(Component.translatable("endless.text.itemInfo.infinity_leggings"));
-            if (stack.hasTag() && tag.getBoolean("flag"))
+            if (effectTag)
                 components.add(Component.keybind(ColorText.makeSANIC("+" + ModConfig.SERVER.infinityLegsWalk.get() + "00% WalkSpeed")));
         }
         if (type == Type.BOOTS) {
             components.add(Component.translatable("endless.text.itemInfo.infinity_boots"));
-            if (stack.hasTag() && tag.getBoolean("flag"))
+            if (effectTag)
                 components.add(Component.keybind(ColorText.makeSANIC("+" + ModConfig.SERVER.infinityFeetJump.get() + "00% JumpHeight")));
         }
+    }
+
+    /** 无尽盔甲是否是2形态*/
+    public static boolean isEffectTag(ItemStack armor){
+        return armor.getOrCreateTag().getBoolean("flag");
     }
 
     @Override
@@ -162,21 +166,6 @@ public class InfinityArmor extends ArmorItem {
     public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
         return "endless:textures/models/infinity_armor.png";
     }
-
-//    @OnlyIn(Dist.CLIENT)
-//    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-//        consumer.accept(new IClientItemExtensions() {
-//            @Override
-//            public @NotNull HumanoidModel<Player> getHumanoidArmorModel(LivingEntity entityLiving, ItemStack itemstack, EquipmentSlot armorSlot, HumanoidModel _deafult) {
-//                InfinityArmorModel model =
-//                        armorSlot == EquipmentSlot.LEGS
-//                                ? new InfinityArmorModel(InfinityArmorModel.createMesh(new CubeDeformation(1.0F), 0.0F, true).getRoot().bake(64, 64))
-//                                : new InfinityArmorModel(InfinityArmorModel.createMesh(new CubeDeformation(1.0F), 0.0F, false).getRoot().bake(64, 64));
-//                model.update(entityLiving);
-//                return model;
-//            }
-//        });
-//    }
 
     @OnlyIn(Dist.CLIENT)
     public void initializeClient(Consumer<IClientItemExtensions> consumer) {
