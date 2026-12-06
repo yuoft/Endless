@@ -38,8 +38,6 @@ public class MenuCompat {
         base.addEntry(isSwordAttackAnimal.setSaveConsumer(ModConfig.SERVER.isSwordAttackAnimal::set).build());
         BooleanToggleBuilder isAxeChangeGrassBlock = entryBuilder.startBooleanToggle(Component.translatable("config.endless.isAxeChangeGrassBlock"), ModConfig.SERVER.isAxeChangeGrassBlock.get()).setDefaultValue(true).setTooltip(Component.translatable("config.endless.isAxeChangeGrassBlock.desc"));
         base.addEntry(isAxeChangeGrassBlock.setSaveConsumer(ModConfig.SERVER.isAxeChangeGrassBlock::set).build());
-        BooleanToggleBuilder isRemoveBlock = entryBuilder.startBooleanToggle(Component.translatable("config.endless.isRemoveBlock"), ModConfig.SERVER.isRemoveBlock.get()).setDefaultValue(false).setTooltip(Component.translatable("config.endless.isRemoveBlock.desc"));
-        base.addEntry(isRemoveBlock.setSaveConsumer(ModConfig.SERVER.isRemoveBlock::set).build());
         BooleanToggleBuilder isBreakDECrystal = entryBuilder.startBooleanToggle(Component.translatable("config.endless.isBreakDECrystal"), ModConfig.SERVER.isBreakDECrystal.get()).setDefaultValue(false).setTooltip(Component.translatable("config.endless.isBreakDECrystal.desc"));
         base.addEntry(isBreakDECrystal.setSaveConsumer(ModConfig.SERVER.isBreakDECrystal::set).build());
         BooleanToggleBuilder isCraftTable = entryBuilder.startBooleanToggle(Component.translatable("config.endless.isCraftTable"), ModConfig.SERVER.isCraftTable.get()).setDefaultValue(true).setTooltip(Component.translatable("config.endless.isCraftTable.desc"));
@@ -66,8 +64,8 @@ public class MenuCompat {
         base.addEntry(subArrowDamage.setSaveConsumer(ModConfig.SERVER.subArrowDamage::set).build());
         IntSliderBuilder noArrowDamage = entryBuilder.startIntSlider(Component.translatable("config.endless.noArrowDamage"), ModConfig.SERVER.noArrowDamage.get(), 5, 1000).setDefaultValue(10).setTooltip(Component.translatable("config.endless.noArrowDamage.desc"));
         base.addEntry(noArrowDamage.setSaveConsumer(ModConfig.SERVER.noArrowDamage::set).build());
-        IntSliderBuilder axeChainDistance = entryBuilder.startIntSlider(Component.translatable("config.endless.axeChainDistance"), ModConfig.SERVER.axeChainDistance.get(), 16, 1024).setDefaultValue(32).setTooltip(Component.translatable("config.endless.axeChainDistance.desc"));
-        base.addEntry(axeChainDistance.setSaveConsumer(ModConfig.SERVER.axeChainDistance::set).build());
+        IntSliderBuilder axeChainDistance = entryBuilder.startIntSlider(Component.translatable("config.endless.axeChainCount"), ModConfig.SERVER.axeChainCount.get(), 16, 1024).setDefaultValue(32).setTooltip(Component.translatable("config.endless.axeChainCount.desc"));
+        base.addEntry(axeChainDistance.setSaveConsumer(ModConfig.SERVER.axeChainCount::set).build());
         IntFieldBuilder matterClusterMaxCount = entryBuilder.startIntField(Component.translatable("config.endless.matterClusterMaxCount"), ModConfig.SERVER.matterClusterMaxCount.get()).setMin(256).setMax(10240).setDefaultValue(2048).setTooltip(Component.translatable("config.endless.matterClusterMaxCount.desc"));
         base.addEntry(matterClusterMaxCount.setSaveConsumer(ModConfig.SERVER.matterClusterMaxCount::set).build());
         IntSliderBuilder matterClusterMaxTerm = entryBuilder.startIntSlider(Component.translatable("config.endless.matterClusterMaxTerm"), ModConfig.SERVER.matterClusterMaxTerm.get(), 8, 128).setDefaultValue(16).setTooltip(Component.translatable("config.endless.matterClusterMaxTerm.desc"));

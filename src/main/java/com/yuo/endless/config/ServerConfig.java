@@ -13,7 +13,6 @@ public class ServerConfig {
     public final ForgeConfigSpec.BooleanValue isMergeMatterCluster; // 是否合并物质团
     public final ForgeConfigSpec.BooleanValue isSwordAttackAnimal; // 无尽剑的右键范围攻击是否攻击中立生物
     public final ForgeConfigSpec.BooleanValue isAxeChangeGrassBlock; // 无尽斧的右键范围破坏是否转变草方块
-    public final ForgeConfigSpec.BooleanValue isRemoveBlock; //无尽镐潜行左键是否删除方块
     public final ForgeConfigSpec.BooleanValue isBreakDECrystal; //无尽剑和弓是否破坏龙研的混沌水晶
     public final ForgeConfigSpec.BooleanValue isCraftTable; //无尽工作台是否兼容原版工作台配方
     public final ForgeConfigSpec.BooleanValue isArrowLightning; //是否开启无尽矢的召雷功能
@@ -24,7 +23,7 @@ public class ServerConfig {
     public final ForgeConfigSpec.IntValue swordAttackRange; //无尽剑右键攻击范围
     public final ForgeConfigSpec.IntValue subArrowDamage; // 无尽光箭伤害
     public final ForgeConfigSpec.IntValue noArrowDamage; // 无尽弓,弩空射箭矢伤害
-    public final ForgeConfigSpec.IntValue axeChainDistance; // 无尽斧砍树连锁最大距离
+    public final ForgeConfigSpec.IntValue axeChainCount; // 无尽斧砍树连锁最大数量
     public final ForgeConfigSpec.IntValue matterClusterMaxCount; //物质团单个物品存储上限
     public final ForgeConfigSpec.IntValue matterClusterMaxTerm; //物质团存储物品项上限
     public final ForgeConfigSpec.IntValue endestPearlEndDamage; //终望珍珠最终爆炸伤害
@@ -56,7 +55,6 @@ public class ServerConfig {
         this.isMergeMatterCluster = buildBoolean(builder, "Is Merge Matter Cluster", false, "Whether to merge matter cluster");
         this.isSwordAttackAnimal = buildBoolean(builder, "Is Sword Attack Animal", true, "Whether to allow infinity sword right click attack neutral creatures.");
         this.isAxeChangeGrassBlock = buildBoolean(builder, "Is Axe Change Grass Block", true, "Whether to allow the infinity axe to turn grass block into dirt.");
-        this.isRemoveBlock = buildBoolean(builder, "Is Remove Block", false, "Whether to allow the infinity pickaxe to destory unbreakable blocks with shift + left click.");
         this.isBreakDECrystal = buildBoolean(builder, "Is Break DE Crystal", false, "Whether to allow the infinity sword and bow to destroy the guardian crystal in DE(Draconic Evolution).");
         this.isCraftTable = buildBoolean(builder, "Is Craft Table", true, "Whether to allow the extreme crafting table to use vanilla crafting table recipes.");
         this.isArrowLightning = buildBoolean(builder, "Is Arrow Lightning", false, "Whether to allow the infinity arrow to channel lightning.");
@@ -70,8 +68,8 @@ public class ServerConfig {
         this.swordAttackRange = buildInt(builder, "Sword Attack Range", 32, 8, 128, "Infinity sword right click attack range.");
         this.subArrowDamage = buildInt(builder, "Sub Arrow Damage", 10000, 10, 100000, "Damage of the sub arrow.");
         this.noArrowDamage = buildInt(builder, "No Arrow Damage", 10, 5, 1000, "Damage of the infinity bow or crossbow without projectile.");
-        this.axeChainDistance = buildInt(builder, "Axe Chain Distance", 32, 16, 1024, "Maximum distance of a chain cutting of the infinity axe.");
-        this.matterClusterMaxCount = buildInt(builder, "Matter Cluster Max Count", 2048, 256, 10240, "Maximum quantity of a single item in a matter cluster.");
+        this.axeChainCount = buildInt(builder, "Axe Chain Count", 1024, 256, 32768, "Maximum count of a chain cutting of the infinity axe.");
+        this.matterClusterMaxCount = buildInt(builder, "Matter Cluster Max Count", 2048, 256, 32768, "Maximum quantity of a single item in a matter cluster.");
         this.matterClusterMaxTerm = buildInt(builder, "Matter Cluster Max Term", 16, 8, 128, "Maximum category of items in a matter cluster.");
         this.endestPearlEndDamage = buildInt(builder, "Endest Pearl End Damage", 1000, 100, 10000, "Endest pearl explosion damage.");
         this.endestPearlOneDamage = buildInt(builder, "Endest Pearl One Damage", 5, 1, 100, "Endest pearl attraction damage.");

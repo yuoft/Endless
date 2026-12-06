@@ -29,16 +29,15 @@ public class InfinityPickaxe extends PickaxeItem {
         this.handler = new ToolHelper();
     }
 
-    //锤形态下挖掘速度变慢
     @Override
     public float getDestroySpeed(ItemStack stack, BlockState state) {
-        if (stack.getOrCreateTag().getBoolean("hammer")) {
-            return this.getTier().getSpeed() * 0.1f;
-        }
         if (stack.isCorrectToolForDrops(state)){
+            if (isHammer(stack)) {
+                return this.getTier().getSpeed() * 0.01f;
+            }
             return this.getTier().getSpeed(); //对镐类挖掘方块有极高速度加成
         }
-        return Math.max(super.getDestroySpeed(stack, state), 6.0f);
+        return Math.max(super.getDestroySpeed(stack, state), 9999.0f);
     }
 
     @Override
@@ -57,7 +56,6 @@ public class InfinityPickaxe extends PickaxeItem {
                         EnchantmentHelper.setEnchantments(map, stack);
                     }
                 }
-
             }else {
                 stack.enchant(enchantment, 10);
             }
@@ -70,7 +68,7 @@ public class InfinityPickaxe extends PickaxeItem {
 
     @Override
     public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        if (stack.getTag() != null && stack.getTag().getBoolean("hammer")){
+        if (isHammer(stack)){
             if (!(target instanceof Player) && attacker instanceof Player){ //锤形态对非玩家生物进行高额击飞
                 target.setDeltaMovement(-Math.sin(attacker.yRotO * (float) Math.PI / 180.0F) * 10 * 0.5F, 2.0D,
                         Math.cos(attacker.yRotO * (float) Math.PI / 180.0F) * 10 * 0.5F);
@@ -80,17 +78,22 @@ public class InfinityPickaxe extends PickaxeItem {
     }
 
     @Override
-    public boolean onBlockStartBreak(ItemStack itemstack, BlockPos pos, Player player) {
-        if (itemstack.getOrCreateTag().getBoolean("hammer")){
+    public boolean onBlockStartBreak(ItemStack tool, BlockPos pos, Player player) {
+        if (isHammer(tool)){
             Level world = player.level();
             if (!world.isClientSide){
                 BlockState state = world.getBlockState(pos);
-                if (itemstack.isCorrectToolForDrops(state) && state.canHarvestBlock(world, pos, player)){ //初始坐标能挖掘
-                    handler.onBlockStartBreak(itemstack, world, pos, player, 7);
+                if (tool.isCorrectToolForDrops(state) && state.canHarvestBlock(world, pos, player)){ //初始坐标能挖掘
+                    handler.onBlockStartBreak(tool, world, pos, player, 7);
                 }
             }
         }
         return false; //范围挖掘成功与否与挖掘此方块无关
+    }
+
+    /** 无尽镐是否是锤形态*/
+    public static boolean isHammer(ItemStack pickaxe){
+        return pickaxe.getOrCreateTag().getBoolean("hammer");
     }
 
     @Override

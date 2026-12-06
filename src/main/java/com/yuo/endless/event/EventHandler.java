@@ -20,6 +20,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -39,7 +40,6 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -104,24 +104,21 @@ public class EventHandler {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void opArmsImmuneDamage(LivingDamageEvent event){
         LivingEntity living = event.getEntity();
-        Boolean hasChest = living.getItemBySlot(EquipmentSlot.CHEST).getItem() == EndlessItems.infinityChest.get();
-        Boolean hasLeg = living.getItemBySlot(EquipmentSlot.LEGS).getItem() == EndlessItems.infinityLegs.get();
-        Boolean hasHead = living.getItemBySlot(EquipmentSlot.HEAD).getItem() == EndlessItems.infinityHead.get();
-        Boolean hasFeet = living.getItemBySlot(EquipmentSlot.FEET).getItem() == EndlessItems.infinityFeet.get();
         float amount = event.getAmount();
         if (living instanceof Player player){ //怪物无法触发全部伤害减免
             if (!InfinityDamageTypes.isInfinity(event.getSource())){ //非无尽伤害才进行减免
-                if (isInfinite(player)){
+                if (isAllInfinite(player)){
                     event.setAmount(0.0f);
                     event.setCanceled(true);
-                }else if (hasChest || hasFeet || hasHead || hasLeg){
+                }else if (isOnlyInfinity(player)){
                     event.setAmount(amount * 0.001f);
                 }
             }
-        }else if (hasChest || hasFeet || hasHead || hasLeg){ //怪物也可触发减伤
+        }else if (isOnlyInfinity(living)){ //怪物也可触发减伤
             event.setAmount(amount * 0.001f); //减伤99.9%
         }
     }
+
     //无尽胸甲 飞行 护腿 行走速度增加
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void updatePlayerAbilityStatus(LivingEvent.LivingTickEvent event) {
@@ -151,7 +148,7 @@ public class EventHandler {
                 if (hasChest) {
                     if (!player.getAbilities().mayfly)
                         player.getAbilities().mayfly = true;
-                    if (chest.getOrCreateTag().getBoolean("flag") && player.level().isClientSide){
+                    if (InfinityArmor.isEffectTag(chest) && player.level().isClientSide){
                         player.getAbilities().setFlyingSpeed(0.05f + 0.05f * ModConfig.SERVER.infinityChestFly.get());
                     }
                 }else {
@@ -172,7 +169,7 @@ public class EventHandler {
                 AttributeModifier modifierWalk = new AttributeModifier(UUID.fromString("d164b605-3715-49ca-bea3-1e67080d3f63"), Endless.MOD_ID + ":movement_speed", 0.1 * ModConfig.SERVER.infinityLegsWalk.get(), AttributeModifier.Operation.ADDITION);
                 AttributeInstance attribute = player.getAttribute(Attributes.MOVEMENT_SPEED);
                 if (hasLegs) {
-                    if (legs.getOrCreateTag().getBoolean("flag") && attribute != null && !attribute.hasModifier(modifierWalk))
+                    if (InfinityArmor.isEffectTag(legs) && attribute != null && !attribute.hasModifier(modifierWalk))
                         attribute.addPermanentModifier(modifierWalk); //行走速度
                 }else {
                     if (attribute != null && attribute.hasModifier(modifierWalk))
@@ -185,7 +182,7 @@ public class EventHandler {
             //feet
             if (playersWithFeet.contains(key)){
                 if (hasFeet){
-                    if (feet.getOrCreateTag().getBoolean("flag") && !player.isCrouching()){
+                    if (InfinityArmor.isEffectTag(feet) && !player.isCrouching()){
                         player.setMaxUpStep(1.25f); //上坡高度
                     }
                 }else {
@@ -210,7 +207,7 @@ public class EventHandler {
         if (living instanceof Player player) {
             String key = player.getGameProfile().getName() + ":" + player.level().isClientSide;
             ItemStack feet = player.getItemBySlot(EquipmentSlot.FEET);
-            if (playersWithFeet.contains(key) && feet.hasTag() && feet.getOrCreateTag().getBoolean("flag")) {
+            if (playersWithFeet.contains(key) && feet.hasTag() && InfinityArmor.isEffectTag(feet)) {
                 player.setDeltaMovement(0, 0.42f + 0.1f * (ModConfig.SERVER.infinityFeetJump.get() + 1), 0);
             }
         }
@@ -250,25 +247,10 @@ public class EventHandler {
         }
     }
 
-    //无尽镐 锤形态右键获取基岩
-    @SubscribeEvent
-    public static void breakBedrock(PlayerInteractEvent.RightClickBlock event){
-        ItemStack stack = event.getItemStack();
-        BlockPos pos = event.getPos();
-        Level world = event.getLevel();
-        Player player = event.getEntity();
-        if (stack.getItem() instanceof InfinityPickaxe && world.getBlockState(pos).getBlock().equals(Blocks.BEDROCK)){
-            if (ModConfig.SERVER.isBreakBedrock.get() && stack.getOrCreateTag().getBoolean("hammer")){
-                world.addFreshEntity(new ItemEntity(world, player.getX(), player.getY(), player.getZ(), new ItemStack(Blocks.BEDROCK)));
-                world.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
-            }
-        }
-    }
-
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onDeath(LivingDeathEvent event) { //不能被无尽伤害外的攻击杀死
         if (event.getEntity() instanceof Player player) {
-            if (isInfinite(player) && !InfinityDamageTypes.isInfinity(event.getSource())) {
+            if (isAllInfinite(player) && !InfinityDamageTypes.isInfinity(event.getSource())) {
                 player.setHealth(player.getMaxHealth());
                 event.setCanceled(true);
             }
@@ -328,21 +310,11 @@ public class EventHandler {
         if (!(event.getEntity() instanceof Player player)) {
             return;
         }
-        if (isInfinite(player) && !InfinityDamageTypes.isInfinity(event.getSource())) {
+        if (isAllInfinite(player) && !InfinityDamageTypes.isInfinity(event.getSource())) {
             event.setCanceled(true);
         }
     }
 
-    /**
-     * 是否持有无尽武器
-     * @param player 玩家
-     * @return 是
-     */
-    public static boolean isInfinityItem(Player player){
-        ItemStack stack = player.getMainHandItem().isEmpty() ? player.getOffhandItem() : player.getMainHandItem();
-        return !stack.isEmpty() && (stack.getItem() == EndlessItems.infinitySword.get() || stack.getItem() == EndlessItems.infinityBow.get()
-                || stack.getItem() == EndlessItems.infinityCrossBow.get());
-    }
 
     //玩家不会被无尽伤害外攻击
     @SubscribeEvent(priority = EventPriority.HIGHEST)
@@ -353,7 +325,7 @@ public class EventHandler {
         if (event.getSource().getDirectEntity() instanceof Player) {
             return; //造成伤害的实体是玩家
         }
-        if (isInfinite(player) && !InfinityDamageTypes.isInfinity(event.getSource())) {
+        if (isAllInfinite(player) && !InfinityDamageTypes.isInfinity(event.getSource())) {
             event.setCanceled(true);
         }
         String key = player.getGameProfile().getName() + ":" + player.level().isClientSide;
@@ -365,23 +337,6 @@ public class EventHandler {
         }
     }
 
-    /**
-     * 判断玩家是否穿戴全套无尽装备
-     * @param player 玩家
-     * @return 结果
-     */
-    public static boolean isInfinite(LivingEntity player) {
-        for (EquipmentSlot slot : EquipmentSlot.values()) {
-            if (slot.getType() != EquipmentSlot.Type.ARMOR) {
-                continue;
-            }
-            ItemStack stack = player.getItemBySlot(slot);
-            if (stack.isEmpty() || !(stack.getItem() instanceof InfinityArmor)) {
-                return false;
-            }
-        }
-        return true;
-    }
     //玩家登入
     @SubscribeEvent
     public static void playerLogin(PlayerEvent.PlayerLoggedInEvent event){
@@ -424,22 +379,71 @@ public class EventHandler {
 
     //无尽镐 潜行左键删除方块
     @SubscribeEvent
-    public static void removeBlock(PlayerInteractEvent.LeftClickBlock event){
+    public static void breakBlock(PlayerInteractEvent.LeftClickBlock event){
         Player player = event.getEntity();
         ItemStack stack = event.getItemStack();
-        if (stack.getItem() instanceof InfinityPickaxe && !stack.getOrCreateTag().getBoolean("hammer") && !player.isCreative()){
-            BlockPos pos = event.getPos();
-            Level world = event.getLevel();
-            BlockState state = world.getBlockState(pos);
-            if (state.getDestroySpeed(world, pos) < 0 && player.isCrouching() && ModConfig.SERVER.isRemoveBlock.get()){
-                Item item = Item.byBlock(state.getBlock());
-                if (item != Items.AIR){
-                    world.addFreshEntity(new ItemEntity(world, pos.getX(), pos.getY(), pos.getZ()
-                    , new ItemStack(item)));
-                }
-                world.destroyBlock(pos, true);
+        if (!ModConfig.SERVER.isBreakBedrock.get()) return;
+        BlockPos pos = event.getPos();
+        Level world = event.getLevel();
+        BlockState state = world.getBlockState(pos);
+        if (state.getDestroySpeed(world, pos) > 0) return;
+        if (!player.isCrouching() || player.isCreative()) return;
+        if (stack.getItem() instanceof InfinityPickaxe && !InfinityPickaxe.isHammer(stack)){
+            Item item = Item.byBlock(state.getBlock());
+            if (item != Items.AIR){
+                world.addFreshEntity(new ItemEntity(world, pos.getX(), pos.getY(), pos.getZ(), new ItemStack(item)));
+            }
+            world.destroyBlock(pos, true);
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.SUCCESS);
+        }
+    }
+
+    /**
+     * 判断玩家是否穿戴全套无尽装备
+     * @param player 玩家
+     * @return 结果
+     */
+    public static boolean isAllInfinite(LivingEntity player) {
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            if (slot.getType() != EquipmentSlot.Type.ARMOR) {
+                continue;
+            }
+            ItemStack stack = player.getItemBySlot(slot);
+            if (stack.isEmpty() || !(stack.getItem() instanceof InfinityArmor)) {
+                return false;
             }
         }
+        return true;
+    }
+
+    /**
+     * 判断玩家是否穿戴任意无尽装备
+     * @param player 玩家
+     * @return 结果
+     */
+    public static boolean isOnlyInfinity(LivingEntity player) {
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            if (slot.getType() != EquipmentSlot.Type.ARMOR) {
+                continue;
+            }
+            ItemStack stack = player.getItemBySlot(slot);
+            if (stack.getItem() instanceof InfinityArmor) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 是否持有无尽武器
+     * @param player 玩家
+     * @return 是
+     */
+    public static boolean isInfinityItemWeapon(Player player){
+        ItemStack stack = player.getMainHandItem().isEmpty() ? player.getOffhandItem() : player.getMainHandItem();
+        return !stack.isEmpty() && (stack.getItem() == EndlessItems.infinitySword.get() || stack.getItem() == EndlessItems.infinityBow.get()
+                || stack.getItem() == EndlessItems.infinityCrossBow.get());
     }
 
     /**
