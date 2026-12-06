@@ -40,6 +40,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.EndPortalFrameBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -391,6 +392,11 @@ public class EventHandler {
         if (stack.getItem() instanceof InfinityPickaxe && !InfinityPickaxe.isHammer(stack)){
             Item item = Item.byBlock(state.getBlock());
             if (item != Items.AIR){
+                if (state.getBlock() instanceof EndPortalFrameBlock){ //有眼末地门
+                    boolean hasEye = state.hasProperty(EndPortalFrameBlock.HAS_EYE);
+                    if (hasEye)
+                        world.addFreshEntity(new ItemEntity(world, pos.getX(), pos.getY(), pos.getZ(), new ItemStack(Items.ENDER_EYE)));
+                }
                 world.addFreshEntity(new ItemEntity(world, pos.getX(), pos.getY(), pos.getZ(), new ItemStack(item)));
             }
             world.destroyBlock(pos, true);
