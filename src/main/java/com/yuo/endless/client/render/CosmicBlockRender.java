@@ -6,7 +6,6 @@ import com.yuo.endless.client.AvaritiaShaders;
 import com.yuo.endless.compat.oculus.CosmicBlockLateRenderQueue;
 import com.yuo.endless.compat.oculus.OculusCompat;
 import com.yuo.endless.compat.oculus.RenderFrameState;
-import com.yuo.endless.config.ModConfig;
 import com.yuo.endless.items.EndlessItems;
 import com.yuo.endless.tiles.CosmicTile;
 import net.minecraft.client.Minecraft;
@@ -77,7 +76,7 @@ public class CosmicBlockRender implements BlockEntityRenderer<CosmicTile> {
         }
 
         // 星空 UV + uniform 统一由 AvaritiaShaders 处理：
-        if (!AvaritiaShaders.applyCosmicUniforms(yaw, pitch, scale,  ModConfig.SERVER.isOldCosmicRender.get() ? 1.0F : 2.0F)) return;
+        if (!AvaritiaShaders.applyCosmicUniforms(yaw, pitch, scale,  0.5f)) return;
 
         VertexConsumer consumer = buffers.getBuffer(renderType);
         BakedModel model = mc.getBlockRenderer().getBlockModel(blockState);

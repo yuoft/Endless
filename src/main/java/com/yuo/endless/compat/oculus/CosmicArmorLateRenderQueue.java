@@ -155,7 +155,7 @@ public final class CosmicArmorLateRenderQueue {
         try {
             LatePassState.prepare();
 
-            applyCosmicUniforms(1.0F);
+            applyCosmicUniforms(1.0f);
             for (ArmorPartRender render : QUEUE) {
                 render.execute(buffers);
             }
@@ -281,7 +281,7 @@ public final class CosmicArmorLateRenderQueue {
                     this.model.renderToBufferWing(wingStack, baseBuffer, this.light, this.overlay, this.r, this.g, this.b, this.a);
 
                     bufferSource.endBatch(WING_BASE_RENDER_TYPE);
-                    applyCosmicUniforms(1.0F);
+                    applyCosmicUniforms(0.8F);
                     VertexConsumer cosmicBuffer = InfinityArmorModel.material(this.texture).buffer(bufferSource, ignored -> WING_COSMIC_RENDER_TYPE);
 
                     this.model.renderToBufferWing(wingStack, cosmicBuffer, this.light, this.overlay, this.r, this.g, this.b, this.a);

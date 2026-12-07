@@ -52,8 +52,8 @@ public class AvaritiaShaders {
     public static CCUniform cosmicTime;
     public static CCUniform cosmicYaw;
     public static CCUniform cosmicPitch;
-    public static CCUniform cosmicExternalScale;
-    public static CCUniform cosmicOpacity;
+    public static CCUniform cosmicExternalScale; //缩放
+    public static CCUniform cosmicOpacity; //透明度
     public static CCUniform cosmicUVs;
 
     // 两个 shader 常驻
