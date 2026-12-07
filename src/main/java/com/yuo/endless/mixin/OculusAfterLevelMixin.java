@@ -3,25 +3,19 @@ package com.yuo.endless.mixin;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.yuo.endless.compat.oculus.*;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.ShaderInstance;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.List;
-import java.util.Map;
 
 /**
  * @author xiaoyang
  */
 @Mixin(value = GameRenderer.class, priority = 500)
 public abstract class OculusAfterLevelMixin {
-
-    @Shadow @Final private Map<String, ShaderInstance> shaders;
 
     @Unique
     private static void endless_20$finishAllFrames() {
@@ -32,6 +26,7 @@ public abstract class OculusAfterLevelMixin {
                 GapingVoidLateRenderQueue::endFrame,
                 MobLateRenderQueue::endFrame,
                 BowCircleLateRenderQueue::endFrame,
+                MaidLateRenderQueue::endFrame,
                 RenderFrameState::endFrame
         );
 
@@ -53,6 +48,7 @@ public abstract class OculusAfterLevelMixin {
         GapingVoidLateRenderQueue.beginFrame(snap);
         MobLateRenderQueue.beginFrame(snap);
         BowCircleLateRenderQueue.beginFrame(snap);
+        MaidLateRenderQueue.beginFrame(snap);
     }
 
     @Inject(method = "renderLevel", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/GameRenderer;renderHand:Z", ordinal = 0))
@@ -66,6 +62,7 @@ public abstract class OculusAfterLevelMixin {
         GapingVoidLateRenderQueue.renderAfterLevel();
         MobLateRenderQueue.renderAfterLevel();
         BowCircleLateRenderQueue.renderAfterLevel();
+        MaidLateRenderQueue.renderAfterLevel();
     }
 
     @Inject(method = "renderLevel", at = @At("TAIL"))
@@ -79,6 +76,7 @@ public abstract class OculusAfterLevelMixin {
                 GapingVoidLateRenderQueue.renderAfterLevel();
                 MobLateRenderQueue.renderAfterLevel();
                 BowCircleLateRenderQueue.renderAfterLevel();
+                MaidLateRenderQueue.renderAfterLevel();
             }
         } finally {
             endless_20$finishAllFrames();

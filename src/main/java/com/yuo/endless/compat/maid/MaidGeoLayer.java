@@ -12,6 +12,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.yuo.endless.client.model.InfinityArmorModel;
 import com.yuo.endless.client.render.EndlessRenderTypes;
+import com.yuo.endless.compat.oculus.MaidLateRenderQueue;
+import com.yuo.endless.compat.oculus.OculusCompat;
+import com.yuo.endless.compat.oculus.RenderFrameState;
 import com.yuo.endless.event.EventHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -37,6 +40,11 @@ public class MaidGeoLayer<T extends Mob, R extends IGeoEntityRenderer<T>> extend
     @Override
     public void render(PoseStack poseStack, MultiBufferSource buffer, int packedLight, T entity, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
         if (mc.level == null) return;
+        boolean oculusActive = OculusCompat.isShaderPackActive();
+        boolean shadowPass = oculusActive && RenderFrameState.isShadowPass();
+        boolean deferPath = oculusActive && !shadowPass && MaidLateRenderQueue.shouldDefer();
+
+        if (shadowPass) return;
 
         MaidLayer.updateShaderParams(entity);
 
@@ -54,14 +62,19 @@ public class MaidGeoLayer<T extends Mob, R extends IGeoEntityRenderer<T>> extend
                     if (currentModel != null && EventHandler.isAllInfinite(maidEntity)){
                         poseStack.pushPose();
 
-                        VertexConsumer cosmicConsumer = InfinityArmorModel.material(InfinityArmorModel.MASK).buffer(buffer, EndlessRenderTypes::mask2);
-
-                        renderer.render(currentModel, entity, partialTick, EndlessRenderTypes.COSMIC_ENTITY_RENDER_TYPE,
-                                poseStack, buffer, cosmicConsumer, packedLight, OverlayTexture.NO_OVERLAY,
-                                0.42f, 0.5f, 0.48f, 0.05f);
-                        poseStack.translate(0, 1.2f, 0.3f);
+                        if (deferPath) {
+                            // 【光影模式】入队延迟渲染
+                            MaidLateRenderQueue.enqueueGeo(renderer, currentModel, entity, partialTick, poseStack, packedLight);
+                        } else {
+                            VertexConsumer cosmicConsumer = InfinityArmorModel.material(InfinityArmorModel.MASK).buffer(buffer, EndlessRenderTypes::mask2);
+                            renderer.render(currentModel, entity, partialTick, EndlessRenderTypes.COSMIC_ENTITY_RENDER_TYPE,
+                                    poseStack, buffer, cosmicConsumer, packedLight, OverlayTexture.NO_OVERLAY,
+                                    0.42f, 0.5f, 0.48f, 0.05f);
+                        }
+                        if (!maidEntity.isPassenger())
+                            poseStack.translate(0, 1.2f, 0.3f);
                         if (MaidLayer.isMaidFly(maidEntity))
-                            MaidLayer.renderWing(poseStack, buffer, maidEntity, cachedWingModel, packedLight);
+                            MaidLayer.renderWing(poseStack, buffer, maidEntity, cachedWingModel, packedLight, deferPath);
 
                         poseStack.popPose();
                     }

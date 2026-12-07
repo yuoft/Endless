@@ -13,6 +13,9 @@ import com.yuo.endless.EndlessUtils;
 import com.yuo.endless.client.AvaritiaShaders;
 import com.yuo.endless.client.model.InfinityArmorModel;
 import com.yuo.endless.client.render.EndlessRenderTypes;
+import com.yuo.endless.compat.oculus.MaidLateRenderQueue;
+import com.yuo.endless.compat.oculus.OculusCompat;
+import com.yuo.endless.compat.oculus.RenderFrameState;
 import com.yuo.endless.event.EventHandler;
 import com.yuo.endless.items.armor.InfinityArmor;
 import net.minecraft.client.Minecraft;
@@ -50,10 +53,13 @@ public class MaidLayer extends RenderLayer<Mob, BedrockModel<Mob>> {
 
     @Override
     public void render(PoseStack poseStack, MultiBufferSource buffer, int packedLight, Mob entity, float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
+        if (mc.level == null) return;
 
-        if (mc.level == null) {
-            return;
-        }
+        boolean oculusActive = OculusCompat.isShaderPackActive();
+        boolean shadowPass = oculusActive && RenderFrameState.isShadowPass();
+        boolean deferPath = oculusActive && !shadowPass && MaidLateRenderQueue.shouldDefer();
+
+        if (shadowPass) return;
 
         updateShaderParams(entity);
 
@@ -70,11 +76,16 @@ public class MaidLayer extends RenderLayer<Mob, BedrockModel<Mob>> {
                 });
                 if (this.maidModel != null) {
                     poseStack.translate(0,0.50f,-0.25f);
-                    VertexConsumer consumer = InfinityArmorModel.material(InfinityArmorModel.MASK_INV).buffer(buffer, EndlessRenderTypes::mask3);
-                    this.getParentModel().renderToBuffer(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY,
-                            0.84f, 1.0f, 0.95f, 0.2f);
+                    if (deferPath) {
+                        // 【光影模式】入队延迟渲染
+                        MaidLateRenderQueue.enqueueStandard(this.maidModel, poseStack, maidEntity, packedLight);
+                    } else {
+                        VertexConsumer consumer = InfinityArmorModel.material(InfinityArmorModel.MASK_INV).buffer(buffer, EndlessRenderTypes::mask3);
+                        this.getParentModel().renderToBuffer(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY,
+                                0.84f, 1.0f, 0.95f, 0.2f);
+                    }
                     if (isMaidFly(maidEntity))
-                        renderWing(poseStack, buffer, maidEntity, cachedWingModel, packedLight);
+                        renderWing(poseStack, buffer, maidEntity, cachedWingModel, packedLight, deferPath);
                 }
                 poseStack.popPose();
             }
@@ -162,7 +173,7 @@ public class MaidLayer extends RenderLayer<Mob, BedrockModel<Mob>> {
      * @param entityMaid 女仆实体
      * @param model 女仆模型
      */
-    public static void renderWing(PoseStack poseStack, MultiBufferSource buffer, EntityMaid entityMaid, InfinityArmorModel model, int packedLight){
+    public static void renderWing(PoseStack poseStack, MultiBufferSource buffer, EntityMaid entityMaid, InfinityArmorModel model, int packedLight, boolean deferPath){
         float f3 = entityMaid.getEyeHeight() * 0.5f;
         float f2 = entityMaid.getEyeHeight() * 0.5f;
         float r = 0.84f;
@@ -174,8 +185,12 @@ public class MaidLayer extends RenderLayer<Mob, BedrockModel<Mob>> {
         poseStack.scale(f2, f2, f2);
         poseStack.translate(0.0, f3, 0.0);
         model.renderToBufferWing(poseStack, buffer.getBuffer(RenderType.armorCutoutNoCull(wingTex)), packedLight, OverlayTexture.NO_OVERLAY, r, g, b, a);
-        model.renderToBufferWing(poseStack, InfinityArmorModel.material(InfinityArmorModel.WING).buffer(buffer, MaidLayer::mask), packedLight, OverlayTexture.NO_OVERLAY,  r, g, b, a);
-        model.renderToBufferWing(poseStack, buffer.getBuffer(MaidLayer.glow(wingGlowTex)), packedLight, OverlayTexture.NO_OVERLAY,  r, g, b, a);
+        if (deferPath) {
+            MaidLateRenderQueue.enqueueWing(model, entityMaid, poseStack, packedLight);
+        } else {
+            model.renderToBufferWing(poseStack, InfinityArmorModel.material(InfinityArmorModel.WING).buffer(buffer, MaidLayer::mask), packedLight, OverlayTexture.NO_OVERLAY, r, g, b, a);
+        }
+        model.renderToBufferWing(poseStack, buffer.getBuffer(MaidLayer.glow(wingGlowTex)), packedLight, OverlayTexture.NO_OVERLAY, r, g, b, a);
         poseStack.popPose();
     }
 
