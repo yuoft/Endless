@@ -3,6 +3,7 @@ package com.yuo.endless.compat.maid;
 import com.github.tartaricacid.touhoulittlemaid.api.entity.IMaid;
 import com.github.tartaricacid.touhoulittlemaid.client.model.bedrock.BedrockModel;
 import com.github.tartaricacid.touhoulittlemaid.client.resource.CustomPackLoader;
+import com.github.tartaricacid.touhoulittlemaid.entity.item.EntityBroom;
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -12,8 +13,8 @@ import com.yuo.endless.EndlessUtils;
 import com.yuo.endless.client.AvaritiaShaders;
 import com.yuo.endless.client.model.InfinityArmorModel;
 import com.yuo.endless.client.render.EndlessRenderTypes;
-import com.yuo.endless.config.ModConfig;
 import com.yuo.endless.event.EventHandler;
+import com.yuo.endless.items.armor.InfinityArmor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderStateShard;
@@ -24,8 +25,16 @@ import net.minecraft.client.renderer.RenderType.CompositeState;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 
 public class MaidLayer extends RenderLayer<Mob, BedrockModel<Mob>> {
     private static final ResourceLocation wingTex = EndlessUtils.fa("textures/models/infinity_armor_wing.png");
@@ -62,12 +71,82 @@ public class MaidLayer extends RenderLayer<Mob, BedrockModel<Mob>> {
                 if (this.maidModel != null) {
                     poseStack.translate(0,0.50f,-0.25f);
                     VertexConsumer consumer = InfinityArmorModel.material(InfinityArmorModel.MASK_INV).buffer(buffer, EndlessRenderTypes::mask3);
-                    this.getParentModel().renderToBuffer(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY, 1, 1.0f, 1, 0.6f);
-                    renderWing(poseStack, buffer, maidEntity, cachedWingModel, packedLight);
+                    this.getParentModel().renderToBuffer(poseStack, consumer, packedLight, OverlayTexture.NO_OVERLAY,
+                            0.84f, 1.0f, 0.95f, 0.2f);
+                    if (isMaidFly(maidEntity))
+                        renderWing(poseStack, buffer, maidEntity, cachedWingModel, packedLight);
                 }
                 poseStack.popPose();
             }
         }
+    }
+
+    /** 判断女仆是否装备无尽甲和处于滞空，飞行状态*/
+    public static boolean isMaidFly(LivingEntity living){
+        if (!(living instanceof EntityMaid maid)) return false;
+        ItemStack chest = living.getItemBySlot(EquipmentSlot.CHEST);
+        if (chest.getItem() instanceof InfinityArmor){
+            return isFlying(maid);
+        }
+        return false;
+    }
+
+    /**
+     * 是否处于空中，下落或飞行状态（排除梯子、水中、岩浆、蛛网）
+     */
+    public static boolean isFlying(EntityMaid maid) {
+        // 1. 排除特殊状态：着地、爬梯子/藤蔓、在水里、在岩浆里
+        if (maid.onGround() || maid.onClimbable() || maid.isInWater() || maid.isInLava()) {
+            return false;
+        }
+
+        // 2. 排除蛛网状态（原版没有直接的 isInWeb，通过检测碰撞箱所在方块判断）
+        if (isInWeb(maid)) {
+            return false;
+        }
+
+        // 3. 骑乘扫帚（如果是骑着扫帚，无论垂直速度如何，都算飞行）
+        if (maid.getVehicle() instanceof EntityBroom) {
+            return true;
+        }
+
+        // 4. 鞘翅滑翔状态
+        if (maid.isFallFlying()) {
+            return true;
+        }
+
+        // 5. 无重力状态（模组赋予的创造飞行等）
+        if (maid.isNoGravity()) {
+            return true;
+        }
+
+        // 6. 真正的空中“下落”（垂直速度小于 0，代表正在掉下去）
+        // 注意：起跳瞬间 y > 0 不算下落；但如果是想判断“滞空”，可以把条件改为 y != 0
+        double yVelocity = maid.getDeltaMovement().y;
+        if (yVelocity < -0.05D) {
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * 检测实体是否位于蜘蛛网中
+     */
+    public static boolean isInWeb(EntityMaid maid) {
+        // 获取实体碰撞箱，并稍微向内收缩一点，避免卡在边缘时误判
+        AABB boundingBox = maid.getBoundingBox().deflate(0.05D);
+
+        // 遍历碰撞箱覆盖的所有方块位置
+        for (BlockPos pos : BlockPos.betweenClosed(Mth.floor(boundingBox.minX), Mth.floor(boundingBox.minY), Mth.floor(boundingBox.minZ),
+                Mth.floor(boundingBox.maxX), Mth.floor(boundingBox.maxY), Mth.floor(boundingBox.maxZ))) {
+
+            BlockState state = maid.level().getBlockState(pos);
+            if (state.is(Blocks.COBWEB)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static RenderType glow(ResourceLocation tex) {
@@ -108,6 +187,6 @@ public class MaidLayer extends RenderLayer<Mob, BedrockModel<Mob>> {
         float pitch = -(float) (entity.getXRot() * 2.0f * Math.PI / 360.0);
         float scale = AvaritiaShaders.inventoryRender ? 100.0F : 1.0F;
 
-        AvaritiaShaders.applyCosmicUniforms(yaw, pitch, scale,  ModConfig.SERVER.isOldCosmicRender.get() ? 1.0F : 4.0F);
+        AvaritiaShaders.applyCosmicUniforms(yaw, pitch, scale,  0.5f);
     }
 }

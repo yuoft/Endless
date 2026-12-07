@@ -39,7 +39,7 @@ void main (void) {
     float oneOverExternalScale = 1.0/externalScale;
     int uvtiles = 16;
     // 基础色：几乎全黑
-    vec4 col = vec4(0.0, 0.0, 0.0, 0.0);
+    vec4 col = vec4(0.0, 0.0, 0.0, 0.1);
 
     // 用多个不同频率的脉冲叠加，让颜色在红/紫/蓝/青之间缓慢游走
     float pulse = mod(time, 400.0) / 400.0;
@@ -47,12 +47,12 @@ void main (void) {
     float p2 = sin(pulse * M_PI * 4.0 + 1.5);  // 二倍频，相位偏移
     float p3 = cos(pulse * M_PI * 2.0 + 0.8);  // 相位 90° 偏移
 
-    // r：主频控制，0.12 ~ 0.18
-    col.r = p1 * 0.03 + 0.15;
-    // g：二倍频 + 偏置，0.13 ~ 0.27
-    col.g = p2 * 0.07 + 0.20;
-    // b：主频 + 二倍频混合，0.2 ~ 0.45
-    col.b = (p1 * 0.5 + p2 * 0.5) * 0.75 + 0.35;
+    // r：主频控制，0.15 ~ 0.25
+    col.r = p1 * 0.05 + 0.20;
+    // g：二倍频 + 偏置，0.15 ~ 0.30
+    col.g = p2 * 0.08 + 0.25;
+    // b：主频 + 二倍频混合，0.4 ~ 0.6
+    col.b = (p1 * 0.5 + p2 * 0.5) * 0.1 + 0.5;
 
     vec4 dir = normalize(vec4(-fPos, 0));
     float sb = sin(pitch);
@@ -126,6 +126,7 @@ void main (void) {
 
     vec3 shade = vertexColor.rgb * (lightmix) + vec3(1.0-lightmix,1.0-lightmix,1.0-lightmix);
     col.rgb *= shade;
+//    col.rgb *= 0.5;
     col.a = mask.r * opacity;
     col = clamp(col,0.0,1.0);
     fragColor = linear_fog(col * ColorModulator, vertexDistance, FogStart, FogEnd, FogColor);

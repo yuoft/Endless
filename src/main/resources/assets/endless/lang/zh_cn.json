@@ -243,7 +243,7 @@
   "config.endless.isKeepStone.desc": "无尽工具的超级模式是否保留石头和泥土",
   "config.endless.isBreakBedrock": "破坏不可破坏方块",
   "config.endless.isBreakBedrock.desc": "无尽镐是否破坏不可破坏方块",
-  "config.endless.isMergeMatterCluster": "物资团合并",
+  "config.endless.isMergeMatterCluster": "物质团合并",
   "config.endless.isMergeMatterCluster.desc": "是否合并物质团",
   "config.endless.isSwordAttackAnimal": "攻击中立生物",
   "config.endless.isSwordAttackAnimal.desc": "无尽剑的右键范围攻击是否攻击中立生物",

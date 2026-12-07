@@ -32,7 +32,7 @@ public class EndlessRenderTypes extends RenderType {
             CompositeState.builder()
                     .setShaderState(new ShaderStateShard(() -> AvaritiaShaders.cosmicShader))
                     .setLightmapState(LIGHTMAP).setWriteMaskState(COLOR_WRITE).setTextureState(BLOCK_SHEET_MIPPED)
-                    .setCullState(CULL).setTransparencyState(ADDITIVE_TRANSPARENCY) // 加法混合
+                    .setCullState(CULL).setTransparencyState(TRANSLUCENT_TRANSPARENCY) // 加法混合
                     .createCompositeState(true));
 
     public static final RenderType COSMIC_BLOCK_RENDER_TYPE = create("endless:cosmic_block",
@@ -71,7 +71,7 @@ public class EndlessRenderTypes extends RenderType {
                 CompositeState.builder().setShaderState(new ShaderStateShard(() -> AvaritiaShaders.cosmicShader))
                         .setTextureState(new TextureStateShard(tex, false, false))
                         .setLightmapState(LIGHTMAP).setWriteMaskState(COLOR_WRITE).setCullState(CULL)
-                        .setTransparencyState(ADDITIVE_TRANSPARENCY) // 加法混合
+                        .setTransparencyState(TRANSLUCENT_TRANSPARENCY) // 加法混合
                         .createCompositeState(true));
     }
 
